@@ -17,7 +17,8 @@ public extension View {
     /// own `.destructive` role wins over the appearance.
     ///
     /// On tvOS a focused neutral button turns white with dark text and scales
-    /// up. The other platforms keep the same fill.
+    /// up, and it doesn't dim when pressed. The other platforms keep the same
+    /// fill and dim on press.
     @ViewBuilder
     @MainActor
     func mosaicButtonStyle(
@@ -212,10 +213,13 @@ public struct MosaicProminenceButtonStyle: ButtonStyle {
                     .background(
                         NeutralCapsuleBackground(prominence: prominence, density: density, isFocused: isFocused)
                     )
-                    .opacity(configuration.isPressed ? 0.75 : 1.0)
+                    // No dimming on press. The press state changes after the
+                    // action runs, so a button whose action swaps out the
+                    // screen it's on redraws while it's going away, keeps focus
+                    // a moment too long, and the new screen's default focus is
+                    // skipped. Apple TV system buttons don't dim either.
                     .scaleEffect(isFocused ? 1.05 : 1.0)
                     .animation(.easeInOut(duration: 0.2), value: isFocused)
-                    .animation(.easeOut(duration: 0.12), value: configuration.isPressed)
             #else
                 labelBase
                     .foregroundStyle(appearance.labelColor(disabled: !isEnabled))
