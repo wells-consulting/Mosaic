@@ -27,10 +27,6 @@ import SwiftUI
 /// No-op on tvOS, which uses the system focus treatments.
 public struct ButtonGroup<Content: View>: View {
 
-    #if os(iOS)
-        @Environment(\.layout) private var layout
-    #endif
-
     /// The gap between controls in the pill.
     public enum ContentSpacing {
 
@@ -52,7 +48,7 @@ public struct ButtonGroup<Content: View>: View {
     #if os(iOS)
         /// - Parameters:
         ///   - spacing: The gap between controls. Defaults to `.standard`.
-        ///   - glass: The pill's glass. Defaults to a faint white tint.
+        ///   - glass: The pill's glass. Defaults to the palette's regular glass tint.
         ///   - content: The controls in the group.
         public init(
             spacing: ContentSpacing = .standard,
@@ -60,7 +56,7 @@ public struct ButtonGroup<Content: View>: View {
             @ViewBuilder content: @escaping () -> Content,
         ) {
             self.content = content
-            self.glass = glass ?? .regular.tint(.white.opacity(0.08))
+            self.glass = glass ?? .regular.tint(PaletteStore.shared.current.glassRegularTint)
             self.contentSpacing = spacing
         }
     #else
@@ -82,7 +78,9 @@ public struct ButtonGroup<Content: View>: View {
             0
         case .standard:
             #if os(iOS)
-                Platform.spacing(layout.widthConstrained ? .medium : .large)
+                // Controls carry their own 44pt width now, so the gap between them
+                // stays small. The targets are what separate the glyphs.
+                Platform.spacing(.xsmall)
             #else
                 Platform.spacing(.small)
             #endif
@@ -103,20 +101,14 @@ public struct ButtonGroup<Content: View>: View {
             // `imageScale` boost — SF Symbols inherit the body font height so the
             // pill reads as supporting chrome, not a headline-weight surface.
             .font(.body)
-            // Pin a minimum height so pills with mixed content (text + icons) match
-            // icon-only pills. SF Symbols at body are ~17pt; text line height is ~22pt.
-            .frame(minHeight: 22)
+            // The pill is the hit target height, not the label height plus padding.
+            // Controls inside the group give themselves a 44pt frame; a pill of
+            // text-only controls still measures 44 because of this floor.
+            .frame(minHeight: 44)
             .environment(\.insideButtonGroup, true)
-            // 12pt horizontal + 14pt vertical mirrors Apple's `.glass(...).controlSize(.large)`
-            // button chrome so a grouped pill is the same height as a standalone
-            // `mosaicGlassButtonStyle()` button (~44pt total). Standalone menus use the same
-            // 14pt vertical via `AdaptiveMenuStyleModifier` for visual parity.
-            .mosaicPadding(.horizontal, .large)
-            .padding(.vertical, 12)
-            // `.regular` glass alone disappears on the app's flat dark gradient,
-            // so apply a faint white tint for visibility. A lower opacity than the
-            // system selected-tab indicator (which sits on a contained darker tab-bar
-            // surface) keeps the pill from reading as a solid lighter capsule here.
+            // Each control is 44 wide with its glyph centered, so the outer inset
+            // only keeps the glyphs off the capsule edge.
+            .mosaicPadding(.horizontal, .small)
             .glassEffect(glass, in: Capsule())
         #else
             HStack(spacing: spacing) {

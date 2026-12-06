@@ -30,8 +30,11 @@ public extension View {
         func body(content: Content) -> some View {
             if insideButtonGroup {
                 // Parent `GlassButtonGroup` provides the shared pill — render the menu
-                // label inline without a glass surface or extra padding.
+                // label inline without a glass surface. The label is still the menu's
+                // hit region, so give it a full target.
                 content
+                    .frame(minWidth: 44, minHeight: 44)
+                    .contentShape(.rect)
             } else {
                 // Standalone menu: same chrome dimensions as `GlassButtonGroup` AND
                 // `mosaicGlassButtonStyle()`'s `.glass(...).controlSize(.large)` button so all
@@ -40,7 +43,11 @@ public extension View {
                     .padding(.vertical, 16)
                     .padding(.horizontal)
                     .frame(minHeight: 22)
-                    .glassEffect(.regular.tint(.white.opacity(0.08)).interactive())
+                    .glassEffect(
+                        .regular
+                            .tint(PaletteStore.shared.current.glassRegularTint)
+                            .interactive()
+                    )
             }
         }
     }

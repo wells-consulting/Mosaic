@@ -15,6 +15,10 @@ import SwiftUI
 /// the containing layout, inside a toolbar for example.
 public struct SymbolButton: View {
 
+    #if os(iOS)
+        @Environment(\.insideButtonGroup) private var insideButtonGroup
+    #endif
+
     let symbol: SFSymbol
     let role: ButtonRole?
     let accessibilityLabel: String
@@ -43,8 +47,21 @@ public struct SymbolButton: View {
         } label: {
             Image(symbol)
                 .symbolRenderingMode(.hierarchical)
+                // Inside a shared pill the label is the hit region, and a bare
+                // glyph is about 17 by 22 points. Standalone buttons get their
+                // padding from the glass style instead.
+                .frame(minWidth: hitTarget, minHeight: hitTarget)
+                .contentShape(.rect)
         }
         .accessibilityLabel(accessibilityLabel)
         .mosaicGlassButtonStyle()
+    }
+
+    private var hitTarget: CGFloat? {
+        #if os(iOS)
+            insideButtonGroup ? 44 : nil
+        #else
+            nil
+        #endif
     }
 }

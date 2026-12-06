@@ -30,10 +30,9 @@ public extension View {
         func body(content: Content) -> some View {
             if insideButtonGroup {
                 // Parent `GlassButtonGroup` provides the shared pill — render the button
-                // borderless so we don't get nested glass layers. No explicit control
-                // size: a borderless button sized to its label gives the pill a uniform
-                // height regardless of whether children are `Button`s or `Menu`s. iOS
-                // automatically extends the hit area to the 44pt accessibility minimum.
+                // borderless so we don't get nested glass layers. `SymbolButton` gives
+                // its label a 44pt frame in this mode, since the label is the hit
+                // region and a bare glyph is below the minimum.
                 content
                     .buttonStyle(.borderless)
             } else {
@@ -65,7 +64,9 @@ public extension View {
                 .padding(.horizontal)
                 .frame(minHeight: 22)
                 .glassEffect(
-                    .regular.tint(.white.opacity(0.08)).interactive(),
+                    .regular
+                        .tint(PaletteStore.shared.current.glassRegularTint)
+                        .interactive(),
                     in: Capsule()
                 )
         }

@@ -127,6 +127,9 @@ public extension Palette {
     var tabBarTint: Color { accentTint }
 
     /// The tint for a regular glass surface.
+    ///
+    /// Untinted `.regular` glass all but disappears on a flat background, so the
+    /// default carries a faint white lift. A light palette should override this.
     var glassRegularTint: Color { .white.opacity(0.08) }
 
     /// The tint for a prominent glass surface.

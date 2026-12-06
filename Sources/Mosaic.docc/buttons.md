@@ -67,8 +67,9 @@ ButtonGroup {
 ```
 
 The children opt out of their own glass automatically, so only the parent's pill
-is visible. `spacing` takes `.standard` or `.none`. The group is iOS only; tvOS
-uses the system focus treatment.
+is visible. Inside the pill each control gets a 44pt hit target, so a bare
+symbol is as tappable as a toolbar button. `spacing` takes `.standard` or
+`.none`. The group is iOS only; tvOS uses the system focus treatment.
 
 ## Overlay buttons
 

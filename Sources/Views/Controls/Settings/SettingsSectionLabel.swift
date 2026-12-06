@@ -5,7 +5,7 @@
 
 import SwiftUI
 
-/// A small uppercase heading above a group of settings rows.
+/// A small heading above a group of settings rows.
 public struct SettingsSectionLabel: View {
 
     private let label: Text
@@ -24,8 +24,6 @@ public struct SettingsSectionLabel: View {
         HStack(spacing: 0) {
             label
                 .mosaicFont(.settingsFootnote)
-                .textCase(.uppercase)
-                .kerning(1.0)
                 #if os(tvOS)
                     .foregroundStyle(.tertiary)  // audit: tvOS
                 #else
