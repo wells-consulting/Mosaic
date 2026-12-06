@@ -1,7 +1,8 @@
 # Settings Pages
 
 A settings page has two shapes. iOS uses a list of system rows. tvOS and macOS
-use a page of sections and focusable rows. Mosaic gives each shape a type.
+use a page of sections and rows. Mosaic gives each shape a type, and the shared
+rows work in both.
 
 ## Pick a shape
 
@@ -56,8 +57,14 @@ such as a server type or a product.
 ## The tvOS and macOS page
 
 ``SettingsPage`` is a vertical scroll view of sections. ``SettingsSection``
-gives each group a label and the page's spacing. ``SettingsRowButton`` is the
-row.
+gives each group a label, the page's spacing and an optional footer.
+``SettingsRowButton`` is the row on tvOS. On macOS the same section is a plain
+stack, not a `List`, so it can live inside a `ScrollView` or a grouped `Form`
+without a nested scroll view. Every row gets the native macOS height from its
+container.
+
+On macOS a grouped `Form` is also a good home for the shared rows. Use the
+system `Section` there: its footer and heading are the ones macOS draws.
 
 ```swift
 SettingsPage {
@@ -99,14 +106,36 @@ SettingsSection("Cache") {
 }
 ```
 
-## Info and destructive rows
+## Info, link, toggle and choice rows
 
 ``SettingsInfoRow`` is a read-only row. Use it for a value, a short table or a
 sentence with no action. On tvOS it still takes focus, so the page scrolls.
 
+``SettingsLinkRow`` opens another page. On iOS it is a `NavigationLink`, so
+the host registers the destination. On macOS and tvOS it calls the `action`
+the app supplies, which lets a split-view settings page push onto its own
+path. Do not put a `NavigationLink` in a macOS detail column: it resolves
+against the column's shared stack and back goes somewhere else.
+
+```swift
+SettingsLinkRow("Servers", value: .servers, detail: serverSummary) { value in
+    path.append(value)
+}
+```
+
+``SettingsToggleRow`` is a real `Toggle` on iOS and macOS. tvOS flips a
+``SettingsRowButton`` instead, because a row there belongs to the focus
+engine. ``SettingsChoiceRow`` is a menu `Picker` on iOS and macOS, and advances
+the same button through its choices on tvOS. More than a handful of choices
+belongs on a page the app pushes.
+
+The rows take a `SettingsRowButton.Density`. Use `.compact` in a card of the
+app's own, and `.regular` in a native list or form.
+
 ``SettingsDestructiveRow`` runs an action that removes something. The title
 uses the system red, and the confirmation that stops the action stays in the
-app.
+app. On macOS it is a plain button row, so the whole row presses and the
+system draws the row's background.
 
 ## Cards and tables
 
