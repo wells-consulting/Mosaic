@@ -9,8 +9,9 @@ import SwiftUI
 ///
 /// iOS and macOS show a menu picker trailing, so the row stays one line and
 /// the system draws the control. tvOS advances a `SettingsRowButton` through
-/// the choices, one click per choice. A list with more than a handful belongs
-/// on its own page, with the app's push.
+/// the choices, one click per choice. When the list is longer than
+/// `pageThreshold`, the row calls `onPage` and the app shows a
+/// ``SettingsChoicePage``.
 public struct SettingsChoiceRow<Value: Hashable>: View {
 
     // MARK: - Fields
@@ -21,6 +22,8 @@ public struct SettingsChoiceRow<Value: Hashable>: View {
     private let reason: String?
     private let isEnabled: Bool
     private let density: SettingsRowButton.Density
+    private let pageThreshold: Int?
+    private let onPage: (() -> Void)?
     @Binding private var selection: Value
 
     // MARK: - Initializer
@@ -34,6 +37,9 @@ public struct SettingsChoiceRow<Value: Hashable>: View {
     ///     ("Offline").
     ///   - isEnabled: Whether the row takes a click.
     ///   - density: How much room the row takes. A card uses `.compact`.
+    ///   - pageThreshold: How many choices the row shows inline. Pass `onPage`
+    ///     to use a page beyond that.
+    ///   - onPage: The app's push for a list longer than `pageThreshold`.
     public init(
         _ title: LocalizedStringKey,
         options: [Value],
@@ -42,6 +48,8 @@ public struct SettingsChoiceRow<Value: Hashable>: View {
         reason: String? = nil,
         isEnabled: Bool = true,
         density: SettingsRowButton.Density = .regular,
+        pageThreshold: Int? = nil,
+        onPage: (() -> Void)? = nil,
     ) {
         self.title = title
         self.options = options
@@ -50,43 +58,95 @@ public struct SettingsChoiceRow<Value: Hashable>: View {
         self.reason = reason
         self.isEnabled = isEnabled
         self.density = density
+        self.pageThreshold = pageThreshold
+        self.onPage = onPage
     }
 
     // MARK: - Body
 
     public var body: some View {
+        if showsPage {
+            pageLink
+        } else {
+            #if os(tvOS)
+                inlineRow
+            #else
+                inlinePicker
+            #endif
+        }
+    }
+
+    // MARK: - Subviews
+
+    private var inlineRow: some View {
+        SettingsRowButton(
+            title,
+            value: .fixed(label(selection)),
+            chevron: false,
+            density: density == .compact ? .compact : .regular,
+        ) {
+            advance()
+        }
+        .disabled(!isEnabled)
+    }
+
+    private var inlinePicker: some View {
+        HStack(spacing: Platform.spacing(.small)) {
+            Text(title)
+            Spacer(minLength: 12)
+            if let reason {
+                Text(reason)
+                    .foregroundStyle(.secondary)
+            }
+            Picker(title, selection: $selection) {
+                ForEach(options, id: \.self) { option in
+                    Text(label(option)).tag(option)
+                }
+            }
+            .labelsHidden()
+            .pickerStyle(.menu)
+        }
+        .modifier(SettingsChoiceRowModifier(density: density))
+        .disabled(!isEnabled)
+    }
+
+    @ViewBuilder
+    private var pageLink: some View {
         #if os(tvOS)
             SettingsRowButton(
                 title,
-                value: .fixed(label(selection)),
-                chevron: false,
+                value: .fixed(reason ?? label(selection)),
+                chevron: true,
                 density: density == .compact ? .compact : .regular,
             ) {
-                advance()
+                onPage?()
             }
             .disabled(!isEnabled)
         #else
-            HStack(spacing: Platform.spacing(.small)) {
-                Text(title)
-                Spacer(minLength: 12)
-                if let reason {
-                    Text(reason)
+            Button {
+                onPage?()
+            } label: {
+                HStack(spacing: Platform.spacing(.small)) {
+                    Text(title)
+                    Spacer(minLength: 12)
+                    Text(reason ?? label(selection))
                         .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                    Chevron()
                 }
-                Picker(title, selection: $selection) {
-                    ForEach(options, id: \.self) { option in
-                        Text(label(option)).tag(option)
-                    }
-                }
-                .labelsHidden()
-                .pickerStyle(.menu)
+                .contentShape(.rect)
             }
+            .buttonStyle(.plain)
             .modifier(SettingsChoiceRowModifier(density: density))
             .disabled(!isEnabled)
         #endif
     }
 
     // MARK: - Helpers
+
+    private var showsPage: Bool {
+        onPage != nil && options.count > (pageThreshold ?? Int.max)
+    }
 
     private func advance() {
         guard let index = options.firstIndex(of: selection) else { return }

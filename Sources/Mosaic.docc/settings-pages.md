@@ -126,8 +126,30 @@ SettingsLinkRow("Servers", value: .servers, detail: serverSummary) { value in
 ``SettingsToggleRow`` is a real `Toggle` on iOS and macOS. tvOS flips a
 ``SettingsRowButton`` instead, because a row there belongs to the focus
 engine. ``SettingsChoiceRow`` is a menu `Picker` on iOS and macOS, and advances
-the same button through its choices on tvOS. More than a handful of choices
-belongs on a page the app pushes.
+the same button through its choices on tvOS.
+
+When the list is longer than the inline limit, pass `pageThreshold` and
+`onPage` to the row. The app pushes a ``SettingsChoicePage``:
+
+```swift
+SettingsChoiceRow(
+    "Quality",
+    options: qualities,
+    selection: $quality,
+    label: \.title,
+    pageThreshold: 4,
+) {
+    path.append(.quality)
+}
+
+SettingsChoicePage(options: qualities, selection: quality, label: \.title) { new in
+    quality = new
+    path.removeLast()
+}
+```
+
+The page draws the rows and reports the pick. The app owns the push and the
+dismissal. `SettingsListChoiceRow` on iOS takes the same hook.
 
 The rows take a `SettingsRowButton.Density`. Use `.compact` in a card and
 `.regular` in a native list or form.
