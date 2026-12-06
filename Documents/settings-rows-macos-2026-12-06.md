@@ -6,7 +6,7 @@ The target is a grouped `Form` with native `Section`s, or a `List` detail page. 
 
 ## What the rows need
 
-**Info.** `SettingsInfoRow` is plain content with a leading frame. It needs no macOS branch beyond that. In a form or list the container supplies the row height and the separator. In a card of the app's own it is shorter than a `SettingsRowButton`, so the card supplies its own padding when the rows must line up.
+**Info.** `SettingsInfoRow` is plain content with a leading frame. In a form or list the container supplies the row height and the separator. In a card, pass `.compact` so it lines up with the other rows.
 
 **Destructive.** `SettingsDestructiveRow` is a plain `Button(role: .destructive)` with a trailing detail. On macOS it must not take a button style: the form or list draws the row, the whole row presses, the title is red and the detail is secondary. Disabling it dims the row. A confirmation stays in the app.
 

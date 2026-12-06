@@ -129,8 +129,8 @@ engine. ``SettingsChoiceRow`` is a menu `Picker` on iOS and macOS, and advances
 the same button through its choices on tvOS. More than a handful of choices
 belongs on a page the app pushes.
 
-The rows take a `SettingsRowButton.Density`. Use `.compact` in a card of the
-app's own, and `.regular` in a native list or form.
+The rows take a `SettingsRowButton.Density`. Use `.compact` in a card and
+`.regular` in a native list or form.
 
 ``SettingsDestructiveRow`` runs an action that removes something. The title
 uses the system red, and the confirmation that stops the action stays in the

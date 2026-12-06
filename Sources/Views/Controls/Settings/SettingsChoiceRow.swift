@@ -111,9 +111,14 @@ private struct SettingsChoiceRowModifier: ViewModifier {
                 content.padding(8)
             }
         #elseif os(iOS)
-            content
-                .listRowBackground(PaletteStore.shared.current.cardFill)
-                .listRowSeparatorTint(PaletteStore.shared.current.cardBorder)
+            switch density {
+            case .regular:
+                content
+                    .listRowBackground(PaletteStore.shared.current.cardFill)
+                    .listRowSeparatorTint(PaletteStore.shared.current.cardBorder)
+            case .compact:
+                content.padding(8)
+            }
         #else
             content
         #endif

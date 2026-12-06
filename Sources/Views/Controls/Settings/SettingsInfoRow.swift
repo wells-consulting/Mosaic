@@ -14,12 +14,19 @@ public struct SettingsInfoRow<Content: View>: View {
     // MARK: - Fields
 
     private let content: Content
+    private let density: SettingsRowButton.Density
 
     // MARK: - Initializer
 
-    /// - Parameter content: What the row shows.
-    public init(@ViewBuilder content: () -> Content) {
+    /// - Parameters:
+    ///   - content: What the row shows.
+    ///   - density: How much room the row takes. A card uses `.compact`.
+    public init(
+        density: SettingsRowButton.Density = .regular,
+        @ViewBuilder content: () -> Content,
+    ) {
         self.content = content()
+        self.density = density
     }
 
     // MARK: - Body
@@ -29,17 +36,37 @@ public struct SettingsInfoRow<Content: View>: View {
             Button {
             } label: {
                 content
+                    .modifier(SettingsInfoRowPadding(density: density))
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
         #elseif os(iOS)
             content
+                .modifier(SettingsInfoRowPadding(density: density))
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .listRowBackground(PaletteStore.shared.current.cardFill)
                 .listRowSeparatorTint(PaletteStore.shared.current.cardBorder)
         #else
             content
+                .modifier(SettingsInfoRowPadding(density: density))
                 .frame(maxWidth: .infinity, alignment: .leading)
         #endif
+    }
+}
+
+// MARK: - Padding
+
+private struct SettingsInfoRowPadding: ViewModifier {
+
+    let density: SettingsRowButton.Density
+
+    @ViewBuilder
+    func body(content: Content) -> some View {
+        switch density {
+        case .regular:
+            content
+        case .compact:
+            content.padding(8)
+        }
     }
 }
 
@@ -49,7 +76,7 @@ public struct SettingsInfoRow<Content: View>: View {
             SettingsList {
                 Section("Server") {
                     SettingsInfoRow {
-                        LabeledContent("Version", value: "1.15.0")
+                        LabeledContent("Version", value: "1.17.1")
                     }
                 }
             }
@@ -57,7 +84,7 @@ public struct SettingsInfoRow<Content: View>: View {
             SettingsPage {
                 SettingsSection("Server") {
                     SettingsInfoRow {
-                        LabeledContent("Version", value: "1.15.0")
+                        LabeledContent("Version", value: "1.17.1")
                     }
                 }
             }

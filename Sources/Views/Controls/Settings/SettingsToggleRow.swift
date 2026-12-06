@@ -111,8 +111,7 @@ public struct SettingsToggleRow: View {
                 .toggleStyle(.switch)
                 .modifier(SettingsToggleRowPadding(density: density))
             #else
-                .listRowBackground(PaletteStore.shared.current.cardFill)
-                .listRowSeparatorTint(PaletteStore.shared.current.cardBorder)
+                .modifier(SettingsToggleRowIOSModifier(density: density))
             #endif
         #endif
     }
@@ -143,6 +142,25 @@ public struct SettingsToggleRow: View {
             switch density {
             case .regular:
                 content
+            case .compact:
+                content.padding(8)
+            }
+        }
+    }
+#endif
+
+#if os(iOS)
+    private struct SettingsToggleRowIOSModifier: ViewModifier {
+
+        let density: SettingsRowButton.Density
+
+        @ViewBuilder
+        func body(content: Content) -> some View {
+            switch density {
+            case .regular:
+                content
+                    .listRowBackground(PaletteStore.shared.current.cardFill)
+                    .listRowSeparatorTint(PaletteStore.shared.current.cardBorder)
             case .compact:
                 content.padding(8)
             }
