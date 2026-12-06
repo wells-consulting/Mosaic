@@ -33,16 +33,15 @@ are smaller there.
 
 This is the biggest split:
 
-- **iOS** uses `SettingsList` with `SettingsListToggleRow`,
-  `SettingsListChoiceRow`, `SettingsListLinkRow` and `SettingsListActionRow`.
-  The rows are system list rows, so a picker can live inside one.
-- **tvOS** uses ``SettingsPage`` with ``SettingsSection`` and
-  ``SettingsRowButton``. A row is a focusable pill.
-- **macOS** uses ``SettingsPage`` too, but ``SettingsSection`` is a plain
-  stack: a `List` inside the page's scroll view has no height of its own.
-  A grouped `Form` with native `Section`s is the other macOS shape, and the
-  shared rows fit there. ``SettingsToggleRow`` and ``SettingsChoiceRow`` are
-  native `Toggle` and `Picker` rows, not buttons.
+- **List** uses `SettingsList` with the `SettingsList*` rows. It is an
+  inset-grouped `List` on iOS, the grouped list on tvOS and a grouped `Form`
+  on macOS. The rows are system rows, so a picker or a switch can live inside
+  one.
+- **Page** uses ``SettingsPage`` with ``SettingsSection`` and
+  ``SettingsRowButton`` on tvOS and macOS, for the focusable pill rows. On
+  macOS the section is a plain stack: a `List` inside the page's scroll view
+  has no height. ``SettingsToggleRow`` and ``SettingsChoiceRow``
+  are native `Toggle` and `Picker` rows, not buttons.
 
 ``SettingsLinkRow`` never uses a `NavigationLink` on macOS. The app supplies
 the push, so a split-view detail column stays on its own path. See

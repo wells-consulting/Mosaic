@@ -1,43 +1,47 @@
 # Settings Pages
 
-A settings page has two shapes. iOS uses a list of system rows. tvOS and macOS
-use a page of sections and rows. Mosaic gives each shape a type, and the shared
-rows work in both.
+A settings page has two shapes. The list is the native list on iOS, tvOS and
+macOS. The page is a scroll view of sections for a custom tvOS or macOS page.
+Mosaic gives each shape a type, and the rows work in both.
 
 ## Pick a shape
 
-Choose at the page, where the app already knows its platform:
-
-```swift
-#if os(iOS)
-    SettingsList {
-        Section("Playback") {
-            SettingsListToggleRow("Include Previews", isOn: $includePreviews)
-        }
-    }
-#else
-    SettingsPage {
-        SettingsSection("Playback") {
-            SettingsRowButton("Include Previews", value: .fixed(includePreviews ? "On" : "Off")) {
-                includePreviews.toggle()
-            }
-        }
-    }
-#endif
-```
-
-## The iOS list
-
-`SettingsList` is an inset-grouped `List`. Its rows are normal iOS settings
-rows: a `Toggle`, a segmented picker, a `NavigationLink` or an action.
+Choose at the page. `SettingsList` is the native list on every platform;
+`SettingsPage` is the custom page when the app wants the pill rows instead:
 
 ```swift
 SettingsList {
-    Section("Playback") {
+    SettingsListSection("Playback") {
+        SettingsListToggleRow("Include Previews", isOn: $includePreviews)
+    }
+}
+```
+
+```swift
+SettingsPage {
+    SettingsSection("Playback") {
+        SettingsRowButton("Include Previews", value: .fixed(includePreviews ? "On" : "Off")) {
+            includePreviews.toggle()
+        }
+    }
+}
+```
+
+## The list
+
+`SettingsList` is an inset-grouped `List` on iOS, the grouped list on tvOS and a
+grouped `Form` on macOS. `SettingsListSection` is a native `Section`, so the
+platform draws the heading and the footer.
+
+```swift
+SettingsList {
+    SettingsListSection("Playback") {
         SettingsListToggleRow("Include Previews", isOn: $includePreviews)
         SettingsListChoiceRow("Quality", options: Quality.allCases, selection: $quality) { $0.title }
         SettingsListLinkRow("Servers", value: .servers, detail: serverSummary)
         SettingsListActionRow("Clear Cache", detail: cacheSize) { clearCache() }
+    } footer: {
+        Text("Previews play a frame from the next scene.")
     }
 }
 ```
@@ -45,11 +49,15 @@ SettingsList {
 - `SettingsListToggleRow` puts a note under the title when the switch cannot
   move yet.
 - `SettingsListChoiceRow` puts the choices on a segmented control under the
-  title. Keep each label to a word or two.
+  title on iOS, flips two choices in place on tvOS and uses a menu picker on
+  macOS. Keep each label to a word or two.
 - `SettingsListLinkRow` pushes a value the host registers as a navigation
-  destination.
+  destination on iOS. On tvOS and macOS it calls the action the app supplies.
 - `SettingsListActionRow` runs an action without leaving the page. Use
-  `.prominent` for the one action the page exists to run.
+  `.prominent` for the one action the page exists to run, and `.destructive`
+  for one that removes something.
+- `SettingsListTextRow` is a tvOS text field row, with a keyboard for text, a
+  URL, a number or a secret.
 
 Every row has a `verbatim:` form for a name that is not a localization key,
 such as a server type or a product.

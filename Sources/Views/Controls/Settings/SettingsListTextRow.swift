@@ -1,0 +1,121 @@
+//
+// Mosaic – Michael's SwiftUI Toolkit
+// Copyright 2025-2026 Wells Consulting.
+//
+
+import SwiftUI
+
+/// A list row with its title and a text field for the value. On tvOS one
+/// press on the field opens the keyboard.
+///
+/// The field draws its own capsule beside the title. That is the cost of
+/// getting one press without a UIKit first responder; the system rows in the
+/// Settings app don't have it.
+public struct SettingsListTextRow: View {
+
+    // MARK: - Types
+
+    /// What the row holds, which decides its keyboard and corrections.
+    public enum Input {
+        case text
+        case identifier
+        case url
+        case number
+        case secret
+
+        #if os(iOS) || os(tvOS)
+            var keyboard: UIKeyboardType {
+                switch self {
+                case .url: .URL
+                case .number: .numberPad
+                case .text, .identifier, .secret: .default
+                }
+            }
+        #endif
+    }
+
+    // MARK: - Fields
+
+    private let title: LocalizedStringKey
+    private let input: Input
+    @Binding private var text: String
+
+    // MARK: - Initializer
+
+    /// - Parameters:
+    ///   - title: The row's title.
+    ///   - text: The value.
+    ///   - input: What the keyboard and corrections should be.
+    public init(
+        _ title: LocalizedStringKey,
+        text: Binding<String>,
+        input: Input = .text,
+    ) {
+        self.title = title
+        self.input = input
+        self._text = text
+    }
+
+    /// For a title that isn't a localization key: a server, a product.
+    ///
+    /// - Parameters:
+    ///   - title: The row's title, as written.
+    ///   - text: The value.
+    ///   - input: What the keyboard and corrections should be.
+    public init(
+        verbatim title: String,
+        text: Binding<String>,
+        input: Input = .text,
+    ) {
+        self.init(LocalizedStringKey(title), text: text, input: input)
+    }
+
+    // MARK: - Body
+
+    public var body: some View {
+        LabeledContent(title) {
+            Group {
+                switch input {
+                case .secret:
+                    SecureField(title, text: $text)
+                        .multilineTextAlignment(.trailing)
+                case .text:
+                    TextField(title, text: $text)
+                        .multilineTextAlignment(.trailing)
+                case .identifier, .url, .number:
+                    TextField(title, text: $text)
+                        .multilineTextAlignment(.trailing)
+                        #if os(iOS) || os(tvOS)
+                            .keyboardType(input.keyboard)
+                        #endif
+                        .autocorrectionDisabled()
+                        #if os(iOS) || os(tvOS)
+                            .textInputAutocapitalization(.never)
+                        #endif
+                }
+            }
+            // Each field sizes to its title otherwise, so the capsules
+            // start at different places. A share of the list's width
+            // lines them up in both hosts, whose columns differ.
+            .containerRelativeFrame(.horizontal, alignment: .trailing) { width, _ in
+                width * Self.fieldShare
+            }
+        }
+    }
+
+    // MARK: - Helpers
+
+    /// The share of the list's width a text field takes.
+    private static let fieldShare = 0.6
+}
+
+#if DEBUG
+    #Preview {
+        @Previewable @State var text = "Name"
+        SettingsList {
+            SettingsListSection("Server") {
+                SettingsListTextRow("Name", text: $text)
+            }
+        }
+    }
+#endif
