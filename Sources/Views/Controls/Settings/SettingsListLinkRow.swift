@@ -47,15 +47,7 @@
 
         public var body: some View {
             NavigationLink(value: value) {
-                HStack(spacing: Platform.spacing(.small)) {
-                    Text(title)
-                    Spacer(minLength: 12)
-                    if let detail {
-                        Text(detail)
-                            .foregroundStyle(.secondary)
-                            .lineLimit(1)
-                    }
-                }
+                SettingsListRowContent(title: Text(title), detail: detail)
             }
             .listRowBackground(PaletteStore.shared.current.cardFill)
             .listRowSeparatorTint(PaletteStore.shared.current.cardBorder)

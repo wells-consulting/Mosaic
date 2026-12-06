@@ -93,14 +93,10 @@
         public var body: some View {
             Button(action: action) {
                 HStack(spacing: Platform.spacing(.small)) {
-                    Text(title)
-                        .foregroundStyle(titleColor)
-                    Spacer(minLength: 12)
-                    if let detail {
-                        Text(detail)
-                            .foregroundStyle(.secondary)
-                            .lineLimit(1)
-                    }
+                    SettingsListRowContent(
+                        title: Text(title).foregroundStyle(titleColor),
+                        detail: detail,
+                    )
                     if isSelected {
                         Image(.checkmark)
                             .foregroundStyle(PaletteStore.shared.current.accentLabel)
