@@ -11,7 +11,11 @@ controls follow.
 - **Neutral buttons**: a top and bottom for the regular and prominent tiers,
   plus `neutralLabel`.
 - **Tints**: `accentTint`, `errorTint`, `warningTint` and `successTint` fill
-  controls and indicators.
+  surfaces and indicators.
+- **Control tint**: `accentControl` tints system-drawn controls such as
+  switches and sliders. It has to read against the app's surfaces and still
+  carry a white thumb, which is a different job from `accentTint` and
+  `accentLabel`. It defaults to `accentLabel`.
 - **Labels**: `accentLabel`, `errorLabel` and `warningLabel` color symbols and
   text.
 - **Gradients**: `vignette` paints the background, and `progress` fills a
@@ -43,6 +47,7 @@ struct Daylight: Palette {
     let neutralLabel = Color(light: .white, dark: .white)
 
     let accentTint = Color(red: 0.20, green: 0.55, blue: 0.90)
+    let accentControl = Color(red: 0.25, green: 0.50, blue: 0.85)
     let errorTint = Color(red: 0.80, green: 0.25, blue: 0.25)
     let warningTint = Color(red: 0.90, green: 0.55, blue: 0.20)
     let successTint = Color(red: 0.25, green: 0.70, blue: 0.40)
@@ -62,8 +67,8 @@ struct Daylight: Palette {
 }
 ```
 
-``Palette/tabBarTint`` and ``Palette/app`` have defaults, so a scheme can leave
-them out.
+``Palette/accentControl``, ``Palette/tabBarTint`` and ``Palette/app`` have
+defaults, so a scheme can leave them out.
 
 ## Install it
 

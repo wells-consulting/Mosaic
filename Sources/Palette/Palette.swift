@@ -60,6 +60,16 @@ public protocol Palette: Sendable {
     /// Accent fill for controls, indicators and selected rows.
     var accentTint: Color { get }
 
+    /// Tint for system-drawn controls: switches, sliders, pickers and text
+    /// field carets.
+    ///
+    /// This is a different job from `accentTint`, which fills a surface behind
+    /// a light label, and from `accentLabel`, which is text on a surface. A
+    /// control tint has to read against the app's cards and still carry a
+    /// white thumb or indicator, so a scheme may need a value between those
+    /// two. Defaults to `accentLabel`.
+    var accentControl: Color { get }
+
     /// Tint for bar chrome that sits under system-drawn labels — the tab-bar
     /// selection fill. Defaults to `accentTint`; schemes may deepen it so the
     /// system's white-on-pill highlight stays legible where a bright accent
@@ -109,6 +119,9 @@ public protocol Palette: Sendable {
 }
 
 public extension Palette {
+
+    /// Defaults to `accentLabel`.
+    var accentControl: Color { accentLabel }
 
     /// Defaults to `accentTint`.
     var tabBarTint: Color { accentTint }
