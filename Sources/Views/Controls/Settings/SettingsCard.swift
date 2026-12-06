@@ -8,8 +8,9 @@ import SwiftUI
 /// A styled card container for settings content.
 ///
 /// Pass `interactive: true` when the card wraps a tappable row — it renders with a
-/// Liquid Glass background on iOS. Pass `interactive: false` (the default) for display-only
-/// content like data tables; it renders with the standard solid card fill on all platforms.
+/// Liquid Glass background on iOS 26 and later, and a tinted material on iOS 18
+/// through 25. Pass `interactive: false` (the default) for display-only content
+/// like data tables; it renders with the standard solid card fill on all platforms.
 ///
 /// On tvOS the distinction has no effect — both variants use the solid fill.
 ///
@@ -78,8 +79,8 @@ private struct SettingsCardBackground: ViewModifier {
         #if os(iOS)
             if interactive {
                 content
-                    .glassEffect(
-                        .regular.interactive(),
+                    .mosaicGlassSurface(
+                        .init(isInteractive: true),
                         in: .rect(cornerRadius: cornerRadius, style: .continuous)
                     )
             } else {

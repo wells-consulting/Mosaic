@@ -45,6 +45,9 @@ system's raised pill.
 - `.mosaicGlassMenuContent()` does the same for a `Menu`'s content. Use it on
   the content, not on the menu itself.
 
+On iOS 18 through 25, macOS 15 and tvOS 18, these surfaces draw a tinted
+material instead of Liquid Glass. The API is the same.
+
 ## Scrolling
 
 - `.mosaicScrollView(_:source:)` sets the scroll indicator. A vertical, fixed

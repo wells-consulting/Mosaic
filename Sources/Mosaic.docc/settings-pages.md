@@ -94,7 +94,8 @@ On a narrow screen the icon is dropped before the title is squeezed. Pass
 Some settings content is not a row:
 
 - ``SettingsCard`` wraps anything in the card surface. Pass `interactive: true`
-  when the card is tappable, so it gets the glass fill on iOS.
+  when the card is tappable, so it gets the glass fill on iOS 26 and later, and
+  a tinted material on iOS 18 through 25.
 - ``SettingsToggleBar`` is a whole card that switches on and off, with a
   checkmark at the trailing edge.
 - ``SettingsTableBuilder`` builds a small table of labels and values inside a

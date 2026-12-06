@@ -7,8 +7,11 @@ import SwiftUI
 
 // MARK: - ButtonGroup
 
-/// A horizontal cluster of controls rendered inside a single shared Liquid Glass pill,
+/// A horizontal cluster of controls rendered inside a single shared pill,
 /// matching the grouped-control treatment the system applies to `ToolbarItemGroup` on iOS 26.
+///
+/// On iOS 18 through 25 the pill is a tinted material. On tvOS and macOS the
+/// controls are laid out without a shared surface.
 ///
 /// Use this anywhere a small cluster of controls should read as one capsule:
 /// - A header's actions, sort and status slots
@@ -40,7 +43,7 @@ public struct ButtonGroup<Content: View>: View {
     private let contentSpacing: ContentSpacing
 
     #if os(iOS)
-        private let glass: Glass
+        private let customSurface: ((AnyView) -> AnyView)?
     #endif
 
     private let content: () -> Content
@@ -48,15 +51,30 @@ public struct ButtonGroup<Content: View>: View {
     #if os(iOS)
         /// - Parameters:
         ///   - spacing: The gap between controls. Defaults to `.standard`.
-        ///   - glass: The pill's glass. Defaults to the palette's regular glass tint.
         ///   - content: The controls in the group.
+        public init(
+            spacing: ContentSpacing = .standard,
+            @ViewBuilder content: @escaping () -> Content,
+        ) {
+            self.content = content
+            self.customSurface = nil
+            self.contentSpacing = spacing
+        }
+
+        /// - Parameters:
+        ///   - spacing: The gap between controls. Defaults to `.standard`.
+        ///   - glass: The pill's glass. Pass one on iOS 26 and later.
+        ///   - content: The controls in the group.
+        @available(iOS 26.0, *)
         public init(
             spacing: ContentSpacing = .standard,
             glass: Glass? = nil,
             @ViewBuilder content: @escaping () -> Content,
         ) {
             self.content = content
-            self.glass = glass ?? .regular.tint(PaletteStore.shared.current.glassRegularTint)
+            self.customSurface = glass.map { glass in
+                { view in AnyView(view.glassEffect(glass, in: Capsule())) }
+            }
             self.contentSpacing = spacing
         }
     #else
@@ -87,8 +105,8 @@ public struct ButtonGroup<Content: View>: View {
         }
     }
 
-    public var body: some View {
-        #if os(iOS)
+    #if os(iOS)
+        private var pill: some View {
             HStack(spacing: spacing) {
                 content()
             }
@@ -109,7 +127,20 @@ public struct ButtonGroup<Content: View>: View {
             // Each control is 44 wide with its glyph centered, so the outer inset
             // only keeps the glyphs off the capsule edge.
             .mosaicPadding(.horizontal, .small)
-            .glassEffect(glass, in: Capsule())
+        }
+    #endif
+
+    @ViewBuilder
+    public var body: some View {
+        #if os(iOS)
+            if let customSurface {
+                customSurface(AnyView(pill))
+            } else {
+                pill.mosaicGlassSurface(
+                    .init(tint: PaletteStore.shared.current.glassRegularTint),
+                    in: Capsule(),
+                )
+            }
         #else
             HStack(spacing: spacing) {
                 content()

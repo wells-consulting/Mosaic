@@ -26,8 +26,8 @@ private struct MosaicGlassBackgroundModifer: ViewModifier {
         content
             .mosaicPadding(.horizontal, .large)
             .mosaicPadding(.vertical, .small)
-            .glassEffect(
-                .regular.tint(tint.opacity(0.25)),
+            .mosaicGlassSurface(
+                .init(tint: tint.opacity(0.25)),
                 in: .rect(cornerRadius: cornerRadius)
             )
             .transition(.move(edge: .bottom).combined(with: .opacity))

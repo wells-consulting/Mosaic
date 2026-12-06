@@ -44,7 +44,7 @@ opacity. Use it between rows inside a card.
 
 ## Banners
 
-``BannerView`` is a tinted glass banner with an icon, a title, a subtitle and
+``BannerView`` is a tinted banner with an icon, a title, a subtitle and
 optional trailing content:
 
 ```swift

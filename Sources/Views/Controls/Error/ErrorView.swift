@@ -161,8 +161,8 @@ public struct ErrorView<Action: RawRepresentable & Hashable>: View where Action.
             Spacer()
         }
         .mosaicPadding(.medium)
-        .glassEffect(
-            .regular.tint(PaletteStore.shared.current.errorTint.opacity(0.25)),
+        .mosaicGlassSurface(
+            .init(tint: PaletteStore.shared.current.errorTint.opacity(0.25)),
             in: .rect(cornerRadius: Platform.cornerRadius(.large))
         )
         .mosaicPadding(.bottom, .small)

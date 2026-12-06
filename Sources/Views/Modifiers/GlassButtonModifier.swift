@@ -7,7 +7,7 @@ import SwiftUI
 
 public extension View {
 
-    /// Applies `.buttonStyle(.glass(.clear))` on iOS where toolbar and inline buttons
+    /// Applies the shared glass pill on iOS where toolbar and inline buttons
     /// need an explicit bordered appearance. No-op on tvOS where the default
     /// styles are already appropriate.
     ///
@@ -63,12 +63,14 @@ public extension View {
                 .padding(.vertical, 16)
                 .padding(.horizontal)
                 .frame(minHeight: 22)
-                .glassEffect(
-                    .regular
-                        .tint(PaletteStore.shared.current.glassRegularTint)
-                        .interactive(),
-                    in: Capsule()
+                .mosaicGlassSurface(
+                    .init(
+                        tint: PaletteStore.shared.current.glassRegularTint,
+                        isInteractive: true,
+                    ),
+                    in: Capsule(),
                 )
+                .mosaicGlassPressFeedback(configuration.isPressed)
         }
     }
 #endif

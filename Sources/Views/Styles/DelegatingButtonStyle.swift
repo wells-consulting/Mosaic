@@ -236,9 +236,14 @@ public struct MosaicProminenceButtonStyle: ButtonStyle {
                 }
             labelBase
                 .foregroundStyle(appearance.labelColor(disabled: !isEnabled))
-                .glassEffect(Glass.regular.tint(color).interactive(), in: Capsule())
+                .mosaicGlassSurface(
+                    .init(tint: color, isInteractive: true),
+                    in: Capsule(),
+                )
                 #if os(tvOS)
                     .mosaicCardFocus(hasFocus: isFocused, tvOS: .spotlight)
+                #else
+                    .mosaicGlassPressFeedback(configuration.isPressed)
                 #endif
         }
     }

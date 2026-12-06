@@ -27,7 +27,7 @@ and how to tag it. This file is the rules.
 ## Requirements
 
 - Swift 6.4 tools, Swift 6 language mode, strict concurrency.
-- iOS 26, tvOS 26, macOS 26.
+- iOS 18, tvOS 18, macOS 15.
 - Dependencies: Motley and `SwiftLintPlugins`, nothing else.
 
 ## Rules

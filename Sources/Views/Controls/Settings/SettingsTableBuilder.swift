@@ -50,7 +50,9 @@ public final class SettingsTableBuilder {
     public func build(spacing: CGFloat = 16) -> some View {
         SettingsCard {
             VStack(alignment: .leading, spacing: spacing) {
-                ForEach(rows.enumerated(), id: \.offset) { index, row in
+                // Array because ForEach needs a RandomAccessCollection, and
+                // enumerated() only conforms from iOS 26.
+                ForEach(Array(rows.enumerated()), id: \.offset) { index, row in
                     if index > 0 {
                         SubtleDivider()
                     }

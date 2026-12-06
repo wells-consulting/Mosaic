@@ -1,6 +1,6 @@
 # Platform Differences
 
-Mosaic builds for iOS 26, tvOS 26 and macOS 26. Most of the shared API is the
+Mosaic builds for iOS 18, tvOS 18 and macOS 15. Most of the shared API is the
 same everywhere. These are the places where a platform differs.
 
 ## The scales
@@ -44,10 +44,12 @@ Use the same data on both. Only the page shape changes. See
 
 ## Controls that change shape
 
-- `ButtonGroup` draws one glass pill on iOS. On tvOS it gets out of the way and
-  the focus engine handles the controls.
+- `ButtonGroup` draws one glass pill on iOS 26 and later, and a tinted material
+  on iOS 18 through 25. On tvOS and macOS it gets out of the way; tvOS uses the
+  focus engine.
 - `.mosaicGlassButtonStyle()` and `.mosaicGlassMenuContent()` are iOS only. On
-  the other platforms the system button styles already look right.
+  iOS 18 through 25 they draw a tinted material instead of glass. On the other
+  platforms the system button styles already look right.
 - `.mosaicScrollsToTop()` and `MosaicScrollToTopCoordinator` are iOS only.
 - `.mosaicBackNavigation()` is tvOS only. It pops a navigation stack when the
   system bar is hidden and the person presses Menu.

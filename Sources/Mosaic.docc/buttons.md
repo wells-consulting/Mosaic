@@ -57,7 +57,9 @@ background or padding, so the cell content supplies the shape.
 
 ## A group of controls
 
-``ButtonGroup`` puts a small cluster of controls inside one glass pill:
+``ButtonGroup`` puts a small cluster of controls inside one shared pill. On
+iOS 26 and later the pill is Liquid Glass; on iOS 18 through 25 it is a tinted
+material.
 
 ```swift
 ButtonGroup {
@@ -69,7 +71,8 @@ ButtonGroup {
 The children opt out of their own glass automatically, so only the parent's pill
 is visible. Inside the pill each control gets a 44pt hit target, so a bare
 symbol is as tappable as a toolbar button. `spacing` takes `.standard` or
-`.none`. The group is iOS only; tvOS uses the system focus treatment.
+`.none`. The shared pill is iOS only; tvOS and macOS lay the controls out
+without one.
 
 ## Overlay buttons
 

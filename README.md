@@ -3,7 +3,7 @@
 A few pieces of SwiftUI I got tired of rewriting: the controls, cards, palette
 and platform fallbacks that keep an app looking like itself.
 
-The package builds for iOS 26, tvOS 26 and macOS 26. It has one dependency,
+The package builds for iOS 18, tvOS 18 and macOS 15. It has one dependency,
 [Motley](https://github.com/wells-consulting/Motley), for the symbol names and
 the small shared helpers.
 

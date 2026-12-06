@@ -6,9 +6,9 @@ import PackageDescription
 let package = Package(
     name: "Mosaic",
     platforms: [
-        .iOS(.v26),
-        .tvOS(.v26),
-        .macOS(.v26),
+        .iOS(.v18),
+        .tvOS(.v18),
+        .macOS(.v15),
     ],
     products: [
         .library(name: "Mosaic", targets: ["Mosaic"]),

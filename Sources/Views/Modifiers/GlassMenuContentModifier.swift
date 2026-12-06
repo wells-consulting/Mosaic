@@ -7,7 +7,7 @@ import SwiftUI
 
 public extension View {
 
-    /// Applies `.glassEffect(.clear.interactive())` on iOS for `Menu` views.
+    /// Applies the shared glass pill on iOS for `Menu` views.
     /// Use this instead of `mosaicGlassButtonStyle()` on `Menu`s, because
     /// `.buttonStyle(.glass(.clear))` crashes at runtime when cascaded to a
     /// `Menu`'s internal trigger button. Use this on the `content`, not the
@@ -43,10 +43,11 @@ public extension View {
                     .padding(.vertical, 16)
                     .padding(.horizontal)
                     .frame(minHeight: 22)
-                    .glassEffect(
-                        .regular
-                            .tint(PaletteStore.shared.current.glassRegularTint)
-                            .interactive()
+                    .mosaicGlassSurface(
+                        .init(
+                            tint: PaletteStore.shared.current.glassRegularTint,
+                            isInteractive: true,
+                        )
                     )
             }
         }

@@ -18,7 +18,7 @@ The platform differences are built in. A control picks its spacing, type and
 corner radius from `Platform`. The tvOS focus and macOS helpers live behind
 `#if os(...)`, so the shared code stays readable.
 
-The package builds for iOS 26, tvOS 26 and macOS 26. It depends on Motley for
+The package builds for iOS 18, tvOS 18 and macOS 15. It depends on Motley for
 `SFSymbol`, `Message` and the small shared helpers.
 
 ## Topics
