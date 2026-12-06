@@ -21,6 +21,16 @@ public struct SettingsListSection<Content: View, Header: View, Footer: View>: Vi
 
     // MARK: - Initializers
 
+    /// A section with no heading.
+    public init(@ViewBuilder content: () -> Content)
+    where Header == EmptyView, Footer == EmptyView {
+        self.title = nil
+        self.verbatimTitle = nil
+        self.content = content()
+        self.header = EmptyView()
+        self.footer = EmptyView()
+    }
+
     /// A section with a title.
     public init(_ title: LocalizedStringKey, @ViewBuilder content: () -> Content)
     where Header == EmptyView, Footer == EmptyView {
