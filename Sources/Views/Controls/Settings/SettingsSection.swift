@@ -18,41 +18,103 @@ import SwiftUI
 /// }
 /// ```
 ///
+/// Pass a footer when the group needs a line under its rows:
+///
+/// ```swift
+/// SettingsSection("Cache") {
+///     clearImageCacheButton
+/// } footer: {
+///     Text("Clearing the cache doesn't remove downloaded scenes.")
+/// }
+/// ```
+///
 /// The page supplies the gap between sections, so the first section needs
 /// nothing special.
-public struct SettingsSection<Content: View>: View {
+public struct SettingsSection<Content: View, Footer: View>: View {
 
     // MARK: - Fields
 
     private let title: LocalizedStringKey?
     private let verbatimTitle: String?
     private let content: Content
+    private let footer: Footer
+    private let showsFooter: Bool
 
-    // MARK: - Initializer
+    // MARK: - Initializers
 
     /// A section with no heading.
-    public init(@ViewBuilder content: () -> Content) {
+    public init(@ViewBuilder content: () -> Content) where Footer == EmptyView {
         self.title = nil
         self.verbatimTitle = nil
         self.content = content()
+        self.footer = EmptyView()
+        self.showsFooter = false
     }
 
     /// - Parameters:
     ///   - title: The section heading.
     ///   - content: The rows in the section.
-    public init(_ title: LocalizedStringKey, @ViewBuilder content: () -> Content) {
+    public init(_ title: LocalizedStringKey, @ViewBuilder content: () -> Content) where Footer == EmptyView {
         self.title = title
         self.verbatimTitle = nil
         self.content = content()
+        self.footer = EmptyView()
+        self.showsFooter = false
     }
 
     /// - Parameters:
     ///   - title: The section heading, as written.
     ///   - content: The rows in the section.
-    public init(verbatim title: String, @ViewBuilder content: () -> Content) {
+    public init(verbatim title: String, @ViewBuilder content: () -> Content) where Footer == EmptyView {
         self.title = nil
         self.verbatimTitle = title
         self.content = content()
+        self.footer = EmptyView()
+        self.showsFooter = false
+    }
+
+    /// A section with no heading and a footer.
+    public init(
+        @ViewBuilder content: () -> Content,
+        @ViewBuilder footer: () -> Footer,
+    ) {
+        self.title = nil
+        self.verbatimTitle = nil
+        self.content = content()
+        self.footer = footer()
+        self.showsFooter = true
+    }
+
+    /// - Parameters:
+    ///   - title: The section heading.
+    ///   - content: The rows in the section.
+    ///   - footer: The line under the rows.
+    public init(
+        _ title: LocalizedStringKey,
+        @ViewBuilder content: () -> Content,
+        @ViewBuilder footer: () -> Footer,
+    ) {
+        self.title = title
+        self.verbatimTitle = nil
+        self.content = content()
+        self.footer = footer()
+        self.showsFooter = true
+    }
+
+    /// - Parameters:
+    ///   - title: The section heading, as written.
+    ///   - content: The rows in the section.
+    ///   - footer: The line under the rows.
+    public init(
+        verbatim title: String,
+        @ViewBuilder content: () -> Content,
+        @ViewBuilder footer: () -> Footer,
+    ) {
+        self.title = nil
+        self.verbatimTitle = title
+        self.content = content()
+        self.footer = footer()
+        self.showsFooter = true
     }
 
     // MARK: - Body
@@ -75,6 +137,13 @@ public struct SettingsSection<Content: View>: View {
             #else
                 content
             #endif
+            if showsFooter {
+                footer
+                    .mosaicFont(.settingsFootnote)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .mosaicPadding(.top, .settingsSectionBottom)
+            }
         }
     }
 }
@@ -87,6 +156,8 @@ public struct SettingsSection<Content: View>: View {
                     SettingsRowButton("Home", symbol: .house) {}
                     SettingsRowButton("Maintenance", symbol: .wrench_and_screwdriver) {}
                 }
+            } footer: {
+                Text("A line under the rows.")
             }
             .buttonStyle(.mosaic(.neutral(.prominent)))
             .mosaicSettingsContentInsetPadding()

@@ -89,6 +89,25 @@ drops the minimum height and insets the label, for a flat list of rows.
 On a narrow screen the icon is dropped before the title is squeezed. Pass
 `keepsSymbol: true` only when the icon matters.
 
+``SettingsSection`` also takes a footer for a line under the rows:
+
+```swift
+SettingsSection("Cache") {
+    clearImageCacheButton
+} footer: {
+    Text("Clearing the cache doesn't remove downloaded scenes.")
+}
+```
+
+## Info and destructive rows
+
+``SettingsInfoRow`` is a read-only row. Use it for a value, a short table or a
+sentence with no action. On tvOS it still takes focus, so the page scrolls.
+
+``SettingsDestructiveRow`` runs an action that removes something. The title
+uses the system red, and the confirmation that stops the action stays in the
+app.
+
 ## Cards and tables
 
 Some settings content is not a row:

@@ -87,6 +87,8 @@ The package builds for iOS 18, tvOS 18 and macOS 15. It depends on Motley for
 - ``SettingsRowButton/Status``
 - ``SettingsRowButton/Density``
 - ``SettingsRowButton/AdaptiveText``
+- ``SettingsInfoRow``
+- ``SettingsDestructiveRow``
 - ``SettingsMenu``
 - ``SettingsToggleBar``
 - ``SettingsCard``
