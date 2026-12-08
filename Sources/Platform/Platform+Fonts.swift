@@ -165,17 +165,29 @@ public extension View {
 
     // MARK: - Composite Style Modifiers
 
-    /// Field label style: smaller caps, slightly tighter spacing, tertiary color.
+    /// A recessed label that still reads on iOS.
+    ///
+    /// Tertiary is 30% white in dark mode, about 2:1 on a dark background, below
+    /// any text contrast minimum. iOS gets secondary; tvOS keeps tertiary.
+    ///
+    /// ```swift
+    /// Text("Build 412").mosaicMutedLabelStyle()
+    /// ```
+    func mosaicMutedLabelStyle() -> some View {
+        #if os(tvOS)
+            foregroundStyle(.tertiary)
+        #else
+            foregroundStyle(.secondary)
+        #endif
+    }
+
+    /// Field label style: smaller caps, slightly tighter spacing, a recessed color.
     /// Used for field group headings inside detail views (e.g. Timestamp, Source).
     func mosaicFieldLabelStyle() -> some View {
         mosaicFont(.caption2)
             .textCase(.uppercase)
             .kerning(0.8)
-            #if os(tvOS)
-                .foregroundStyle(.tertiary)  // audit: tvOS
-            #else
-                .foregroundStyle(.secondary)
-            #endif
+            .mosaicMutedLabelStyle()
     }
 
 }
