@@ -52,10 +52,23 @@
                 content
                     .safeAreaPadding(.horizontal, inset)
                     .environment(\.insideSettingsColumn, true)
-                    .onGeometryChange(for: CGFloat.self) { proxy in
-                        proxy.size.width
-                    } action: { newWidth in
-                        width = newWidth
+                    // Measure the width offered, edge to edge, not the page.
+                    // Measuring the page fed each new inset back into the
+                    // width that set it, and a wide iPhone in landscape never
+                    // stopped laying out: a page that hugs its content
+                    // measured content plus inset, and a scroll view reached
+                    // into the notch insets at one inset and not the next
+                    // (750 ↔ 874 pt). A background that ignores the safe area
+                    // reaches the edges either way.
+                    .frame(maxWidth: .infinity)
+                    .background {
+                        Color.clear
+                            .ignoresSafeArea(edges: .horizontal)
+                            .onGeometryChange(for: CGFloat.self) { proxy in
+                                proxy.size.width.rounded()
+                            } action: { newWidth in
+                                width = newWidth
+                            }
                     }
             }
         }
