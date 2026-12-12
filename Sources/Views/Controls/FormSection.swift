@@ -27,7 +27,7 @@ public struct FormSection<Content: View>: View {
     // MARK: - Body
 
     public var body: some View {
-        VStack(alignment: .leading, spacing: Platform.spacing(.settingsMenu)) {
+        VStack(alignment: .leading, spacing: Platform.spacing(.settingsItemGroup)) {
             HStack(spacing: Platform.spacing(.small)) {
                 VStack { Divider() }
                 Text(title)

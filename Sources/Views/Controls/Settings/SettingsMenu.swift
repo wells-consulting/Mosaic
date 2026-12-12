@@ -22,7 +22,7 @@ public struct SettingsMenu<Content: View>: View {
     // MARK: - Body
 
     public var body: some View {
-        VStack(alignment: .leading, spacing: Platform.spacing(.settingsMenu)) {
+        VStack(alignment: .leading, spacing: Platform.spacing(.settingsItem)) {
             content
         }
     }

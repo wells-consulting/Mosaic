@@ -125,7 +125,7 @@ public struct SettingsSection<Content: View, Footer: View>: View {
     // MARK: - Body
 
     public var body: some View {
-        VStack(alignment: .leading, spacing: Platform.spacing(.settingsMenu)) {
+        VStack(alignment: .leading, spacing: Platform.spacing(.settingsItem)) {
             if let title {
                 SettingsSectionLabel(title)
                     .mosaicPadding(.bottom, .settingsSectionBottom)

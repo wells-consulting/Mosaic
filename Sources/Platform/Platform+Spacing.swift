@@ -66,7 +66,21 @@ extension Platform {
         /// tvOS needs extra room so the button's focus highlight doesn't overlap the
         /// first content row's section label.
         case settingsDismissButton
+        /// Spacing between items that draw their own edge, such as capsule
+        /// buttons and cards.
+        ///
+        /// The Mac needs a gap here: nothing else separates the items.
+        case settingsItem
+        /// Spacing between rows that share a group's background and dividers.
+        ///
+        /// The Mac draws those rows touching, which is the point of the group.
+        case settingsItemGroup
         /// Vertical spacing between menu items.
+        @available(
+            *,
+            deprecated,
+            message: "Use .settingsItem, or .settingsItemGroup for rows inside one grouped container."
+        )
         case settingsMenu
         /// Horizontal spacing between cards in a featured swimlane row.
         /// tvOS needs wider gaps for the focus scale effect.
@@ -85,7 +99,13 @@ extension Platform {
                 #else
                     16
                 #endif
-            case .settingsMenu:
+            case .settingsItem:
+                #if os(tvOS)
+                    16
+                #else
+                    12
+                #endif
+            case .settingsItemGroup:
                 #if os(tvOS)
                     16
                 #elseif os(macOS)
@@ -93,6 +113,10 @@ extension Platform {
                 #elseif os(iOS)
                     12
                 #endif
+            case .settingsMenu:
+                // The old name keeps the value it always had. Moving it would
+                // change the apps that still use it.
+                Self.settingsItemGroup.value
             case .swimlaneCard:
                 #if os(tvOS)
                     40
