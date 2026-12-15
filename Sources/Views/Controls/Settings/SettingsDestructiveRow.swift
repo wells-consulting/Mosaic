@@ -60,6 +60,8 @@ public struct SettingsDestructiveRow: View {
                 .listRowSeparatorTint(PaletteStore.shared.current.cardBorder)
         #else
             button
+                .listRowBackground(PaletteStore.shared.current.cardFill)
+                .listRowSeparatorTint(PaletteStore.shared.current.cardBorder)
         #endif
     }
 

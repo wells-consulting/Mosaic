@@ -29,9 +29,10 @@ SettingsPage {
 
 ## The list
 
-`SettingsList` is an inset-grouped `List` on iOS, the grouped list on tvOS and a
-grouped `Form` on macOS. `SettingsListSection` is a native `Section`, so the
-platform draws the heading and the footer.
+`SettingsList` is an inset-grouped `List` on iOS, the grouped list on tvOS and
+an inset `List` on macOS. `SettingsListSection` is a native `Section`, so the
+platform draws the heading and the footer. Every platform paints the rows with
+the palette's `cardFill` and `cardBorder`.
 
 ```swift
 SettingsList {
@@ -71,8 +72,10 @@ stack, not a `List`, so it can live inside a `ScrollView` or a grouped `Form`
 without a nested scroll view. Every row gets the native macOS height from its
 container.
 
-On macOS a grouped `Form` is also a good home for the shared rows. Use the
-system `Section` there: its footer and heading are the ones macOS draws.
+On macOS ``SettingsList`` is also a good home for the shared rows: its `List`
+paints the palette row backgrounds. A grouped `Form` ignores `.listRowBackground`
+and `.listRowSeparatorTint`, so the rows keep the system row color there. Use
+``SettingsListSection`` for the heading and footer macOS draws.
 
 ```swift
 SettingsPage {

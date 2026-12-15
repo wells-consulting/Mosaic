@@ -163,14 +163,9 @@ private struct SettingsChoiceRowModifier: ViewModifier {
 
     @ViewBuilder
     func body(content: Content) -> some View {
-        #if os(macOS)
-            switch density {
-            case .regular:
-                content
-            case .compact:
-                content.padding(8)
-            }
-        #elseif os(iOS)
+        #if os(tvOS)
+            content
+        #else
             switch density {
             case .regular:
                 content
@@ -179,8 +174,6 @@ private struct SettingsChoiceRowModifier: ViewModifier {
             case .compact:
                 content.padding(8)
             }
-        #else
-            content
         #endif
     }
 }

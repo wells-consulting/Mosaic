@@ -112,6 +112,8 @@ public struct SettingsLinkRow<Value: Hashable>: View {
                 label
             }
             .buttonStyle(.plain)
+            .listRowBackground(PaletteStore.shared.current.cardFill)
+            .listRowSeparatorTint(PaletteStore.shared.current.cardBorder)
         #else
             SettingsRowButton(
                 title,

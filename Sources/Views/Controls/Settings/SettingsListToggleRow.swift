@@ -62,11 +62,12 @@ public struct SettingsListToggleRow: View {
         Toggle(isOn: $isOn) {
             label
         }
-        #if os(iOS)
+        #if os(macOS)
+            .toggleStyle(.switch)
+        #endif
+        #if os(iOS) || os(macOS)
             .listRowBackground(PaletteStore.shared.current.cardFill)
             .listRowSeparatorTint(PaletteStore.shared.current.cardBorder)
-        #elseif os(macOS)
-            .toggleStyle(.switch)
         #endif
         .disabled(!isEnabled)
     }

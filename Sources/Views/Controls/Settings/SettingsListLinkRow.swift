@@ -112,6 +112,8 @@ public struct SettingsListLinkRow<Value: Hashable>: View {
                 .contentShape(.rect)
             }
             .buttonStyle(.plain)
+            .listRowBackground(PaletteStore.shared.current.cardFill)
+            .listRowSeparatorTint(PaletteStore.shared.current.cardBorder)
             .disabled(!isEnabled)
         #endif
     }

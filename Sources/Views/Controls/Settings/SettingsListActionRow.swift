@@ -144,10 +144,8 @@ public struct SettingsListActionRow: View {
                 .contentShape(.rect)
             }
             .buttonStyle(.plain)
-            #if os(iOS)
-                .listRowBackground(PaletteStore.shared.current.cardFill)
-                .listRowSeparatorTint(PaletteStore.shared.current.cardBorder)
-            #endif
+            .listRowBackground(PaletteStore.shared.current.cardFill)
+            .listRowSeparatorTint(PaletteStore.shared.current.cardBorder)
             .disabled(!isEnabled)
         #endif
     }

@@ -163,6 +163,8 @@ public struct SettingsListChoiceRow<Value: Hashable>: View {
                 .labelsHidden()
                 .pickerStyle(.menu)
             }
+            .listRowBackground(PaletteStore.shared.current.cardFill)
+            .listRowSeparatorTint(PaletteStore.shared.current.cardBorder)
             .disabled(!isEnabled)
         }
     #endif
@@ -182,14 +184,12 @@ public struct SettingsListChoiceRow<Value: Hashable>: View {
             }
             .contentShape(.rect)
         }
-        #if os(iOS)
-            .buttonStyle(.plain)
-            .listRowBackground(PaletteStore.shared.current.cardFill)
-            .listRowSeparatorTint(PaletteStore.shared.current.cardBorder)
-        #elseif os(tvOS)
+        #if os(tvOS)
             .foregroundStyle(isEnabled ? .primary : .secondary)
         #else
             .buttonStyle(.plain)
+            .listRowBackground(PaletteStore.shared.current.cardFill)
+            .listRowSeparatorTint(PaletteStore.shared.current.cardBorder)
         #endif
         .disabled(!isEnabled)
     }

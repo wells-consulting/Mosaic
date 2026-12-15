@@ -39,16 +39,12 @@ public struct SettingsInfoRow<Content: View>: View {
                     .modifier(SettingsInfoRowPadding(density: density))
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
-        #elseif os(iOS)
+        #else
             content
                 .modifier(SettingsInfoRowPadding(density: density))
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .listRowBackground(PaletteStore.shared.current.cardFill)
                 .listRowSeparatorTint(PaletteStore.shared.current.cardBorder)
-        #else
-            content
-                .modifier(SettingsInfoRowPadding(density: density))
-                .frame(maxWidth: .infinity, alignment: .leading)
         #endif
     }
 }

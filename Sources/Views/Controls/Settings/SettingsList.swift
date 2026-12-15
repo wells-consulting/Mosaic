@@ -5,8 +5,8 @@
 
 import SwiftUI
 
-/// The standard settings list: inset cards of rows on iOS, the grouped list
-/// on tvOS, and a grouped form on macOS.
+/// The standard settings list: an inset-grouped list on iOS, the grouped list
+/// on tvOS, and an inset list on macOS.
 ///
 /// `SettingsPage` draws every row as a pill, which is right on a page where a
 /// row is a focusable button. A list holds rows instead: a row is a row, and
@@ -65,10 +65,18 @@ public struct SettingsList<Content: View>: View {
             // focused platter, as in the Settings app.
             .tint(.primary)
         #else
-            Form {
+            // A grouped Form on macOS ignores listRowBackground, so the rows
+            // paint their palette fill in a List instead.
+            List {
                 content
             }
-            .formStyle(.grouped)
+            .listStyle(.inset)
+            // The page draws the background; a list background would cover it
+            .scrollContentBackground(.hidden)
+            // Hosts may have applied a custom button style to the page. Inside
+            // a list the row is the button, so go back to the platform default.
+            .buttonStyle(.automatic)
+            .tint(PaletteStore.shared.current.accentControl)
         #endif
     }
 }

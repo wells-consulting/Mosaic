@@ -109,10 +109,8 @@ public struct SettingsToggleRow: View {
             }
             #if os(macOS)
                 .toggleStyle(.switch)
-                .modifier(SettingsToggleRowPadding(density: density))
-            #else
-                .modifier(SettingsToggleRowIOSModifier(density: density))
             #endif
+            .modifier(SettingsToggleRowModifier(density: density))
         #endif
     }
 
@@ -130,27 +128,10 @@ public struct SettingsToggleRow: View {
     }
 }
 
-// MARK: - Padding
+// MARK: - Row chrome
 
-#if os(macOS)
-    private struct SettingsToggleRowPadding: ViewModifier {
-
-        let density: SettingsRowButton.Density
-
-        @ViewBuilder
-        func body(content: Content) -> some View {
-            switch density {
-            case .regular:
-                content
-            case .compact:
-                content.padding(8)
-            }
-        }
-    }
-#endif
-
-#if os(iOS)
-    private struct SettingsToggleRowIOSModifier: ViewModifier {
+#if !os(tvOS)
+    private struct SettingsToggleRowModifier: ViewModifier {
 
         let density: SettingsRowButton.Density
 

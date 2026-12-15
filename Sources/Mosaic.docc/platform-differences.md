@@ -34,9 +34,10 @@ are smaller there.
 This is the biggest split:
 
 - **List** uses `SettingsList` with the `SettingsList*` rows. It is an
-  inset-grouped `List` on iOS, the grouped list on tvOS and a grouped `Form`
-  on macOS. The rows are system rows, so a picker or a switch can live inside
-  one.
+  inset-grouped `List` on iOS, the grouped list on tvOS and an inset `List` on
+  macOS. The rows are system rows, so a picker or a switch can live inside one,
+  and they paint the palette's card fill and border instead of the system row
+  color.
 - **Page** uses ``SettingsPage`` with ``SettingsSection`` and
   ``SettingsRowButton`` on tvOS and macOS, for the focusable pill rows. On
   macOS the section is a plain stack: a `List` inside the page's scroll view

@@ -41,7 +41,7 @@ public struct SettingsChoicePage<Value: Hashable>: View {
     // MARK: - Body
 
     public var body: some View {
-        #if os(iOS)
+        #if os(iOS) || os(macOS)
             SettingsList {
                 Section {
                     rows
@@ -56,13 +56,6 @@ public struct SettingsChoicePage<Value: Hashable>: View {
             .listStyle(.grouped)
             .buttonStyle(.automatic)
             .tint(.primary)
-        #else
-            Form {
-                Section {
-                    rows
-                }
-            }
-            .formStyle(.grouped)
         #endif
     }
 
@@ -83,10 +76,8 @@ public struct SettingsChoicePage<Value: Hashable>: View {
                     rowLabel(option)
                 }
                 .buttonStyle(.plain)
-                #if os(iOS)
-                    .listRowBackground(PaletteStore.shared.current.cardFill)
-                    .listRowSeparatorTint(PaletteStore.shared.current.cardBorder)
-                #endif
+                .listRowBackground(PaletteStore.shared.current.cardFill)
+                .listRowSeparatorTint(PaletteStore.shared.current.cardBorder)
             #endif
         }
     }
