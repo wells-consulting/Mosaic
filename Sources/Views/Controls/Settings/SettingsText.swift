@@ -94,6 +94,11 @@ public struct SettingsText: View {
                         #endif
                 }
             }
+            #if os(tvOS)
+                // Without this, the field's font resets to 17pt when the
+                // keyboard closes and the row shrinks.
+                .font(.headline)
+            #endif
             // Each field sizes to its title otherwise, so the capsules
             // start at different places. A share of the list's width
             // lines them up in both hosts, whose columns differ.
