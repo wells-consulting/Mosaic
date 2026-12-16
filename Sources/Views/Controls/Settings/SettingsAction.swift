@@ -11,6 +11,19 @@ import SwiftUI
 /// Inside a `SettingsList` this is a list action row. Inside a `SettingsPage`
 /// it uses the page's button or the destructive row. Use
 /// `.destructive` when the action removes or erases something.
+///
+/// On the Mac a list row is a push button inside the row, as in System
+/// Settings, where clicking a whole row is for going somewhere. `subject`
+/// labels the row with what the button acts on, and `button` is its verb:
+///
+///     SettingsAction("Delete Downloaded Scenes", subject: "Downloaded Scenes", button: "Delete…")
+///
+///     Downloaded Scenes          4.2 GB  [ Delete… ]
+///
+/// iOS and tvOS keep the title, which has to say the whole action. Without a
+/// subject the detail leads the Mac row; without a button the title is the
+/// button's. The tone doesn't color a Mac button: the confirmation a
+/// destructive action opens carries the warning.
 public struct SettingsAction: View {
 
     // MARK: - Tone
@@ -21,7 +34,8 @@ public struct SettingsAction: View {
         /// The ordinary title color.
         case normal
 
-        /// The accent color, for the one action a page exists to run.
+        /// The accent color, for the one action a page exists to run. The
+        /// Mac draws it as any other push button.
         case prominent
 
         /// The system red, for an action that removes something.
@@ -33,6 +47,8 @@ public struct SettingsAction: View {
     @Environment(\.settingsRowFamily) private var rowFamily
 
     private let title: LocalizedStringKey
+    private let subject: LocalizedStringKey?
+    private let button: LocalizedStringKey?
     private let detail: String?
     private let tone: Tone
     private let isSelected: Bool
@@ -48,6 +64,10 @@ public struct SettingsAction: View {
 
     /// - Parameters:
     ///   - title: The row's title.
+    ///   - subject: On the Mac, the row's label: what the button acts on
+    ///     ("Downloaded Scenes").
+    ///   - button: On the Mac, the push button's verb ("Delete…"). The title
+    ///     when it's missing.
     ///   - detail: The row's current state, trailing.
     ///   - tone: How the title reads.
     ///   - isSelected: On a page where the row picks one of a list, the
@@ -62,6 +82,8 @@ public struct SettingsAction: View {
     ///   - action: What the row runs when tapped.
     public init(
         _ title: LocalizedStringKey,
+        subject: LocalizedStringKey? = nil,
+        button: LocalizedStringKey? = nil,
         detail: String? = nil,
         tone: Tone = .normal,
         isSelected: Bool = false,
@@ -74,6 +96,8 @@ public struct SettingsAction: View {
         action: @escaping () -> Void,
     ) {
         self.title = title
+        self.subject = subject
+        self.button = button
         self.detail = detail
         self.tone = tone
         self.isSelected = isSelected
@@ -90,6 +114,8 @@ public struct SettingsAction: View {
     ///
     /// - Parameters:
     ///   - title: The row's title, as written.
+    ///   - subject: On the Mac, the row's label.
+    ///   - button: On the Mac, the push button's verb.
     ///   - detail: The row's current state, trailing.
     ///   - tone: How the title reads.
     ///   - isSelected: The current pick, with a checkmark trailing.
@@ -102,6 +128,8 @@ public struct SettingsAction: View {
     ///   - action: What the row runs when tapped.
     public init(
         verbatim title: String,
+        subject: LocalizedStringKey? = nil,
+        button: LocalizedStringKey? = nil,
         detail: String? = nil,
         tone: Tone = .normal,
         isSelected: Bool = false,
@@ -115,6 +143,8 @@ public struct SettingsAction: View {
     ) {
         self.init(
             LocalizedStringKey(title),
+            subject: subject,
+            button: button,
             detail: detail,
             tone: tone,
             isSelected: isSelected,
@@ -168,7 +198,21 @@ public struct SettingsAction: View {
                 }
                 .frame(maxWidth: .infinity)
             }
+        #elseif os(macOS)
+            if isSelected || showsChevron {
+                plainListRow
+            } else {
+                pushButtonListRow
+            }
         #else
+            plainListRow
+        #endif
+    }
+
+    #if !os(tvOS)
+        /// The whole row is the button: an iOS action, or a Mac row that picks
+        /// one of a list or opens something.
+        private var plainListRow: some View {
             Button(role: tone == .destructive ? .destructive : nil, action: action) {
                 HStack(spacing: Platform.spacing(.small)) {
                     if let symbol {
@@ -198,8 +242,62 @@ public struct SettingsAction: View {
             .listRowBackground(PaletteStore.shared.current.cardFill)
             .listRowSeparatorTint(PaletteStore.shared.current.cardBorder)
             .disabled(!isEnabled)
-        #endif
-    }
+        }
+    #endif
+
+    #if os(macOS)
+        @ViewBuilder
+        private var pushButtonListRow: some View {
+            if let subject {
+                LabeledContent {
+                    pushButton(showsDetail: true)
+                } label: {
+                    macLabel(subject)
+                }
+            } else {
+                HStack(spacing: Platform.spacing(.small)) {
+                    if let detail {
+                        Text(detail)
+                            .foregroundStyle(.secondary)
+                            .lineLimit(1)
+                    }
+                    Spacer(minLength: 12)
+                    pushButton(showsDetail: false)
+                }
+            }
+        }
+
+        private func macLabel(_ subject: LocalizedStringKey) -> some View {
+            HStack(spacing: Platform.spacing(.small)) {
+                if let symbol {
+                    Image(symbol)
+                        .foregroundStyle(.secondary)
+                }
+                Text(subject)
+            }
+        }
+
+        private func pushButton(showsDetail: Bool) -> some View {
+            HStack(spacing: Platform.spacing(.small)) {
+                if showsDetail, let detail {
+                    Text(detail)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                }
+                if showsProgress {
+                    ProgressView()
+                        .controlSize(.small)
+                }
+                Button(button ?? title, role: tone == .destructive ? .destructive : nil, action: action)
+                    .buttonStyle(.bordered)
+                    // A bordered button draws its title in the tint, and the
+                    // list tints its controls with the accent. A Mac push
+                    // button's title is the label color.
+                    .tint(.primary)
+                    .disabled(!isEnabled)
+            }
+        }
+    #endif
 
     #if os(tvOS)
         private var listValueContent: some View {
@@ -311,6 +409,13 @@ private struct SettingsDestructivePageChrome: ViewModifier {
             SettingsListSection("Actions") {
                 SettingsAction("Clear Cache", detail: "1.2 GB") {}
                 SettingsAction("Delete All", tone: .destructive) {}
+                SettingsAction(
+                    "Delete Downloaded Scenes",
+                    subject: "Downloaded Scenes",
+                    button: "Delete…",
+                    detail: "4.2 GB",
+                    tone: .destructive,
+                ) {}
                 SettingsAction("Loading", showsProgress: true) {}
             }
         }

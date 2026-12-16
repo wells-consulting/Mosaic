@@ -182,6 +182,10 @@ public struct SettingsChoice<Value: Hashable>: View {
                 }
                 .labelsHidden()
                 .pickerStyle(.menu)
+                // The list tints its controls with the accent, which a menu
+                // picker paints on its value. A Mac pop-up's value is the
+                // label color.
+                .tint(.primary)
             }
             .listRowBackground(PaletteStore.shared.current.cardFill)
             .listRowSeparatorTint(PaletteStore.shared.current.cardBorder)

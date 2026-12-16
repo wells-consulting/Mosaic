@@ -71,7 +71,10 @@ SettingsList {
   destination on iOS. On tvOS and macOS it calls the action the app supplies.
 - `SettingsAction` runs an action without leaving the page. Use
   `.prominent` for the one action the page exists to run, and `.destructive`
-  for one that removes something.
+  for one that removes something. On macOS it is a push button in the row:
+  `subject` labels the row and `button` is the verb, as in
+  `SettingsAction("Clear Cache", subject: "Cache", button: "Clear…")`. The
+  tone doesn't color a Mac button.
 - `SettingsText` is a tvOS text field row, with a keyboard for text, a
   URL, a number or a secret.
 
