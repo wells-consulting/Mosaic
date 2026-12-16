@@ -69,10 +69,18 @@ public struct SettingsList<Content: View>: View {
             // paint their palette fill in a List instead.
             List {
                 content
+                    // The inset list pads a row to 24 points; the grouped form
+                    // gives it 36.
+                    .listRowInsets(EdgeInsets(top: 10, leading: 16, bottom: 10, trailing: 16))
             }
             .listStyle(.inset)
             // The page draws the background; a list background would cover it
             .scrollContentBackground(.hidden)
+            // Restore the grouped form's section spacing. Its heading sits 30
+            // points below the previous section and 10 above its first row;
+            // a 36-point heading row gives the title the same room.
+            .environment(\.defaultMinListRowHeight, 36)
+            .environment(\.defaultMinListHeaderHeight, 36)
             // Hosts may have applied a custom button style to the page. Inside
             // a list the row is the button, so go back to the platform default.
             .buttonStyle(.automatic)

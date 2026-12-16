@@ -78,6 +78,10 @@ public struct SettingsChoicePage<Value: Hashable>: View {
                 .buttonStyle(.plain)
                 .listRowBackground(PaletteStore.shared.current.cardFill)
                 .listRowSeparatorTint(PaletteStore.shared.current.cardBorder)
+                #if os(macOS)
+                    // Keep the grouped form's row height on the Mac
+                    .listRowInsets(EdgeInsets(top: 10, leading: 16, bottom: 10, trailing: 16))
+                #endif
             #endif
         }
     }
