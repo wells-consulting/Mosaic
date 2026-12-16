@@ -31,7 +31,8 @@ import SwiftUI
 /// On macOS the rows are a plain stack, not a `List`. A list inside the
 /// page's scroll view has no height of its own, and `.sidebar` is a navigation
 /// style rather than a settings one. Use ``SettingsList`` when the container
-/// should supply the row chrome, or ``SettingsPage`` for the custom page.
+/// should supply the row chrome, or ``SettingsPage`` for the custom page. On
+/// macOS ``SettingsStyle`` chooses between the system form and palette rows.
 ///
 /// The page supplies the gap between sections, so the first section needs
 /// nothing special.

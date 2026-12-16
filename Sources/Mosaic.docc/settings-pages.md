@@ -30,9 +30,24 @@ SettingsPage {
 ## The list
 
 `SettingsList` is an inset-grouped `List` on iOS, the grouped list on tvOS and
-an inset `List` on macOS. `SettingsListSection` is a native `Section`, so the
-platform draws the heading and the footer. Every platform paints the rows with
-the palette's `cardFill` and `cardBorder`.
+a grouped `Form` on macOS. `SettingsListSection` is a native `Section`, so the
+platform draws the heading and the footer. iOS and tvOS paint the rows with the
+palette's `cardFill` and `cardBorder`.
+
+On macOS, choose between the system form and the palette rows with
+`.settingsStyle(_:)`. The system style keeps the grouped form's spacing and row
+fill. The themed style uses an inset `List` so the rows paint `cardFill` and
+`cardBorder`, with row heights and section gaps from `.settingsMetrics(_:)`:
+
+```swift
+SettingsList {
+    SettingsListSection("Playback") {
+        SettingsListToggleRow("Include Previews", isOn: $includePreviews)
+    }
+}
+.settingsStyle(.themed)
+.settingsMetrics(.roomy)
+```
 
 ```swift
 SettingsList {
@@ -72,10 +87,11 @@ stack, not a `List`, so it can live inside a `ScrollView` or a grouped `Form`
 without a nested scroll view. Every row gets the native macOS height from its
 container.
 
-On macOS ``SettingsList`` is also a good home for the shared rows: its `List`
-paints the palette row backgrounds. A grouped `Form` ignores `.listRowBackground`
-and `.listRowSeparatorTint`, so the rows keep the system row color there. Use
-``SettingsListSection`` for the heading and footer macOS draws.
+On macOS ``SettingsList`` is also a good home for the shared rows. In
+`.system` style it is a grouped `Form`, which draws the heading, footer and
+spacing; a grouped `Form` ignores `.listRowBackground` and
+`.listRowSeparatorTint`, so the rows keep the system row fill. In `.themed`
+style it is an inset `List` that paints the palette rows.
 
 ```swift
 SettingsPage {

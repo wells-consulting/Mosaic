@@ -16,4 +16,14 @@ public extension View {
             self
         #endif
     }
+
+    /// Chooses how settings lists get their row chrome and spacing.
+    func settingsStyle(_ style: SettingsStyle) -> some View {
+        environment(\.settingsStyle, style)
+    }
+
+    /// Sets the spacing for a themed `SettingsList`.
+    func settingsMetrics(_ metrics: SettingsMetrics) -> some View {
+        environment(\.settingsMetrics, metrics)
+    }
 }

@@ -6,11 +6,15 @@
 import SwiftUI
 
 /// The standard settings list: an inset-grouped list on iOS, the grouped list
-/// on tvOS, and an inset list on macOS.
+/// on tvOS, and a grouped form or an inset list on macOS.
 ///
 /// `SettingsPage` draws every row as a pill, which is right on a page where a
 /// row is a focusable button. A list holds rows instead: a row is a row, and
 /// the control lives inside it.
+///
+/// On the Mac, `.settingsStyle(.system)` gives the native grouped form and its
+/// system spacing. `.settingsStyle(.themed)` paints the rows in the palette and
+/// uses `.settingsMetrics(_:)` for the row heights and section gaps.
 ///
 /// ```swift
 /// SettingsList {
@@ -23,6 +27,9 @@ import SwiftUI
 public struct SettingsList<Content: View>: View {
 
     // MARK: - Fields
+
+    @Environment(\.settingsStyle) private var style
+    @Environment(\.settingsMetrics) private var metrics
 
     private let content: Content
 
@@ -65,26 +72,45 @@ public struct SettingsList<Content: View>: View {
             // focused platter, as in the Settings app.
             .tint(.primary)
         #else
-            // A grouped Form on macOS ignores listRowBackground, so the rows
-            // paint their palette fill in a List instead.
-            List {
-                content
-                    // The inset list pads a row to 24 points; the grouped form
-                    // gives it 36.
-                    .listRowInsets(EdgeInsets(top: 10, leading: 16, bottom: 10, trailing: 16))
-            }
-            .listStyle(.inset)
-            // The page draws the background; a list background would cover it
-            .scrollContentBackground(.hidden)
-            // Restore the grouped form's section spacing. Its heading sits 30
-            // points below the previous section and 10 above its first row;
-            // a 36-point heading row gives the title the same room.
-            .environment(\.defaultMinListRowHeight, 36)
-            .environment(\.defaultMinListHeaderHeight, 36)
-            // Hosts may have applied a custom button style to the page. Inside
-            // a list the row is the button, so go back to the platform default.
-            .buttonStyle(.automatic)
-            .tint(PaletteStore.shared.current.accentControl)
+            macList
         #endif
     }
+
+    #if os(macOS)
+        @ViewBuilder
+        private var macList: some View {
+            switch style {
+            case .system:
+                // A grouped form ignores listRowBackground, so it keeps the
+                // system row fill. The system also sets its spacing.
+                Form {
+                    content
+                }
+                .formStyle(.grouped)
+                .buttonStyle(.automatic)
+                .tint(PaletteStore.shared.current.accentControl)
+            case .themed:
+                List {
+                    content
+                        .listRowInsets(
+                            EdgeInsets(
+                                top: metrics.rowVerticalInset,
+                                leading: metrics.rowHorizontalInset,
+                                bottom: metrics.rowVerticalInset,
+                                trailing: metrics.rowHorizontalInset,
+                            )
+                        )
+                }
+                .listStyle(.inset)
+                // The page draws the background; a list background would cover it
+                .scrollContentBackground(.hidden)
+                .environment(\.defaultMinListRowHeight, metrics.rowMinHeight)
+                .environment(\.defaultMinListHeaderHeight, metrics.headingMinHeight)
+                // Hosts may have applied a custom button style to the page. Inside
+                // a list the row is the button, so go back to the platform default.
+                .buttonStyle(.automatic)
+                .tint(PaletteStore.shared.current.accentControl)
+            }
+        }
+    #endif
 }

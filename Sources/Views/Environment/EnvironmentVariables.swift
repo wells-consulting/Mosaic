@@ -19,6 +19,12 @@ public extension EnvironmentValues {
     /// Controls whether image cards fit or fill their square cell
     @Entry var imageContentMode: ContentMode = .fit
 
+    /// How settings lists get their row chrome and spacing.
+    @Entry var settingsStyle: SettingsStyle = .system
+
+    /// Spacing for a themed `SettingsList`.
+    @Entry var settingsMetrics: SettingsMetrics = .standard
+
     #if os(iOS)
         /// Used with the `mosaicScrollsToTop` modifier.
         @Entry var scrollToTopCoordinator: MosaicScrollToTopCoordinator?
