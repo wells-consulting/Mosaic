@@ -42,9 +42,10 @@ This is the biggest split:
   grouped form's spacing and system row fill.
 - **Page** uses ``SettingsPage`` with ``SettingsSection`` and
   ``SettingsRowButton`` on tvOS and macOS, for the focusable pill rows. On
-  macOS the section is a plain stack: a `List` inside the page's scroll view
-  has no height. ``SettingsToggleRow`` and ``SettingsChoiceRow``
-  are native `Toggle` and `Picker` rows, not buttons.
+  macOS a system-style page is a grouped `Form` and each section becomes a
+  native `Section`; a themed page keeps the scroll view and plain stack.
+  ``SettingsToggleRow`` and ``SettingsChoiceRow`` are native `Toggle` and
+  `Picker` rows, not buttons.
 
 ``SettingsLinkRow`` never uses a `NavigationLink` on macOS. The app supplies
 the push, so a split-view detail column stays on its own path. See

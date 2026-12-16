@@ -12,9 +12,15 @@ import SwiftUI
 /// trailing clearance the overlay scroll indicator needs. Pages supply sections
 /// and nothing else. Inset chrome that isn't part of a page, such as a setup
 /// card above it, mirrors the same values to stay flush with the page below.
+///
+/// On macOS, `.settingsStyle(.system)` draws the page as a grouped `Form` and
+/// each `SettingsSection` as its `Section`. `.settingsStyle(.themed)` keeps the
+/// scroll view.
 public struct SettingsPage<Content: View>: View {
 
     // MARK: - Fields
+
+    @Environment(\.settingsStyle) private var style
 
     private let content: Content
 
@@ -28,6 +34,23 @@ public struct SettingsPage<Content: View>: View {
     // MARK: - Body
 
     public var body: some View {
+        #if os(macOS)
+            switch style {
+            case .system:
+                Form {
+                    content
+                }
+                .formStyle(.grouped)
+                .environment(\.settingsSectionInForm, true)
+            case .themed:
+                scrollPage
+            }
+        #else
+            scrollPage
+        #endif
+    }
+
+    private var scrollPage: some View {
         ScrollView(.vertical) {
             VStack(alignment: .leading, spacing: Platform.spacing(.xlarge)) {
                 content
@@ -44,4 +67,11 @@ public struct SettingsPage<Content: View>: View {
             .clipShape(.rect)
         #endif
     }
+}
+
+extension EnvironmentValues {
+
+    /// True while a `SettingsPage` is drawing its macOS grouped `Form`, so
+    /// `SettingsSection` turns into a native `Section`.
+    @Entry var settingsSectionInForm: Bool = false
 }

@@ -82,10 +82,10 @@ such as a server type or a product.
 
 ``SettingsPage`` is a vertical scroll view of sections. ``SettingsSection``
 gives each group a label, the page's spacing and an optional footer.
-``SettingsRowButton`` is the row on tvOS. On macOS the same section is a plain
-stack, not a `List`, so it can live inside a `ScrollView` or a grouped `Form`
-without a nested scroll view. Every row gets the native macOS height from its
-container.
+``SettingsRowButton`` is the row on tvOS. On macOS, a system-style page is a
+grouped `Form` and each section is its `Section`; a themed page keeps the
+scroll view and the section is a plain stack. Every row gets the native macOS
+height from its container.
 
 On macOS ``SettingsList`` is also a good home for the shared rows. In
 `.system` style it is a grouped `Form`, which draws the heading, footer and

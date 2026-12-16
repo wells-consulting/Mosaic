@@ -28,17 +28,19 @@ import SwiftUI
 /// }
 /// ```
 ///
-/// On macOS the rows are a plain stack, not a `List`. A list inside the
-/// page's scroll view has no height of its own, and `.sidebar` is a navigation
-/// style rather than a settings one. Use ``SettingsList`` when the container
-/// should supply the row chrome, or ``SettingsPage`` for the custom page. On
-/// macOS ``SettingsStyle`` chooses between the system form and palette rows.
+/// On macOS a section inside a system-style ``SettingsPage`` is a native
+/// `Section` in a grouped `Form`. In a themed page it stays a plain stack; a
+/// list inside the page's scroll view has no height of its own. Use
+/// ``SettingsList`` when the container should supply the row chrome, or
+/// ``SettingsPage`` for the custom page.
 ///
 /// The page supplies the gap between sections, so the first section needs
 /// nothing special.
 public struct SettingsSection<Content: View, Footer: View>: View {
 
     // MARK: - Fields
+
+    @Environment(\.settingsSectionInForm) private var settingsSectionInForm
 
     private let title: LocalizedStringKey?
     private let verbatimTitle: String?
@@ -125,23 +127,45 @@ public struct SettingsSection<Content: View, Footer: View>: View {
 
     // MARK: - Body
 
+    @ViewBuilder
     public var body: some View {
-        VStack(alignment: .leading, spacing: Platform.spacing(.settingsItem)) {
-            if let title {
-                SettingsSectionLabel(title)
-                    .mosaicPadding(.bottom, .settingsSectionBottom)
-            } else if let verbatimTitle {
-                SettingsSectionLabel(verbatim: verbatimTitle)
-                    .mosaicPadding(.bottom, .settingsSectionBottom)
+        if settingsSectionInForm {
+            Section {
+                content
+            } header: {
+                heading
+            } footer: {
+                if showsFooter {
+                    footer
+                }
             }
-            content
-            if showsFooter {
-                footer
-                    .mosaicFont(.settingsFootnote)
-                    .foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .mosaicPadding(.top, .settingsSectionBottom)
+        } else {
+            VStack(alignment: .leading, spacing: Platform.spacing(.settingsItem)) {
+                if let title {
+                    SettingsSectionLabel(title)
+                        .mosaicPadding(.bottom, .settingsSectionBottom)
+                } else if let verbatimTitle {
+                    SettingsSectionLabel(verbatim: verbatimTitle)
+                        .mosaicPadding(.bottom, .settingsSectionBottom)
+                }
+                content
+                if showsFooter {
+                    footer
+                        .mosaicFont(.settingsFootnote)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .mosaicPadding(.top, .settingsSectionBottom)
+                }
             }
+        }
+    }
+
+    @ViewBuilder
+    private var heading: some View {
+        if let title {
+            Text(title)
+        } else if let verbatimTitle {
+            Text(verbatim: verbatimTitle)
         }
     }
 }
