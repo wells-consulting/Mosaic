@@ -176,22 +176,24 @@ public struct SettingsToggle: View {
     }
 }
 
-private struct SettingsToggleChrome: ViewModifier {
+#if !os(tvOS)
+    private struct SettingsToggleChrome: ViewModifier {
 
-    let density: SettingsRowButton.Density
+        let density: SettingsRowButton.Density
 
-    @ViewBuilder
-    func body(content: Content) -> some View {
-        switch density {
-        case .regular:
-            content
-                .listRowBackground(PaletteStore.shared.current.cardFill)
-                .listRowSeparatorTint(PaletteStore.shared.current.cardBorder)
-        case .compact:
-            content.padding(8)
+        @ViewBuilder
+        func body(content: Content) -> some View {
+            switch density {
+            case .regular:
+                content
+                    .listRowBackground(PaletteStore.shared.current.cardFill)
+                    .listRowSeparatorTint(PaletteStore.shared.current.cardBorder)
+            case .compact:
+                content.padding(8)
+            }
         }
     }
-}
+#endif
 
 #if DEBUG
     #Preview {
