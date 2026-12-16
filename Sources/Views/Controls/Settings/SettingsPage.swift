@@ -42,11 +42,14 @@ public struct SettingsPage<Content: View>: View {
                 }
                 .formStyle(.grouped)
                 .environment(\.settingsSectionInForm, true)
+                .environment(\.settingsRowFamily, .page)
             case .themed:
                 scrollPage
+                    .environment(\.settingsRowFamily, .page)
             }
         #else
             scrollPage
+                .environment(\.settingsRowFamily, .page)
         #endif
     }
 

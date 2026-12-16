@@ -6,6 +6,7 @@
 import SwiftUI
 
 /// A list row that does something when tapped, without leaving the page.
+@available(*, deprecated, message: "Use SettingsAction instead.")
 public struct SettingsListActionRow: View {
 
     // MARK: - Tone
@@ -103,96 +104,16 @@ public struct SettingsListActionRow: View {
     // MARK: - Body
 
     public var body: some View {
-        #if os(tvOS)
-            Button {
-                guard isEnabled else { return }
-                action()
-            } label: {
-                HStack(spacing: Platform.spacing(.small)) {
-                    LabeledContent {
-                        valueContent
-                    } label: {
-                        Text(title)
-                            .foregroundStyle(isEnabled ? titleColor : .secondary)
-                    }
-                    if showsChevron {
-                        Chevron()
-                    }
-                }
-                .frame(maxWidth: .infinity)
-            }
-        #else
-            Button(role: tone == .destructive ? .destructive : nil, action: action) {
-                HStack(spacing: Platform.spacing(.small)) {
-                    SettingsListRowContent(
-                        title: Text(title).foregroundStyle(titleColor),
-                        detail: detail,
-                    )
-                    if showsProgress {
-                        ProgressView()
-                    }
-                    if isSelected {
-                        Image(.checkmark)
-                            .foregroundStyle(PaletteStore.shared.current.accentLabel)
-                    }
-                    if showsChevron {
-                        Image(.chevron_right)
-                            .imageScale(.small)
-                            .foregroundStyle(.tertiary)
-                    }
-                }
-                .contentShape(.rect)
-            }
-            .buttonStyle(.plain)
-            .listRowBackground(PaletteStore.shared.current.cardFill)
-            .listRowSeparatorTint(PaletteStore.shared.current.cardBorder)
-            .disabled(!isEnabled)
-        #endif
-    }
-
-    // MARK: - Subviews
-
-    #if os(tvOS)
-        private var valueContent: some View {
-            HStack(spacing: 6) {
-                if showsProgress {
-                    ProgressView()
-                } else if let detail {
-                    Text(detail)
-                        .foregroundStyle(.secondary)
-                        .lineLimit(1)
-                }
-                if isSelected {
-                    Image(.checkmark)
-                        .imageScale(.small)
-                        .foregroundStyle(PaletteStore.shared.current.accentLabel)
-                }
-            }
-        }
-    #endif
-
-    // MARK: - Helpers
-
-    private var titleColor: Color {
-        switch tone {
-        case .normal:
-            .primary
-        case .prominent:
-            PaletteStore.shared.current.accentLabel
-        case .destructive:
-            .red
-        }
+        SettingsAction(
+            title,
+            detail: detail,
+            tone: tone == .destructive ? .destructive : tone == .prominent ? .prominent : .normal,
+            isSelected: isSelected,
+            showsChevron: showsChevron,
+            showsProgress: showsProgress,
+            isEnabled: isEnabled,
+            action: action,
+        )
+        .environment(\.settingsRowFamily, .list)
     }
 }
-
-#if DEBUG
-    #Preview {
-        SettingsList {
-            SettingsListSection("Actions") {
-                SettingsListActionRow("Clear Cache", detail: "1.2 GB") {}
-                SettingsListActionRow("Delete All", tone: .destructive) {}
-                SettingsListActionRow("Loading", showsProgress: true) {}
-            }
-        }
-    }
-#endif

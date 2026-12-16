@@ -6,9 +6,7 @@
 import SwiftUI
 
 /// A settings row that removes or erases something.
-///
-/// The title uses the system red. The confirmation that stops the action still
-/// belongs to the app. On tvOS the row keeps the system focus effect.
+@available(*, deprecated, message: "Use SettingsAction with .destructive tone instead.")
 public struct SettingsDestructiveRow: View {
 
     // MARK: - Fields
@@ -51,53 +49,12 @@ public struct SettingsDestructiveRow: View {
     // MARK: - Body
 
     public var body: some View {
-        #if os(tvOS)
-            button
-        #elseif os(iOS)
-            button
-                .buttonStyle(.plain)
-                .listRowBackground(PaletteStore.shared.current.cardFill)
-                .listRowSeparatorTint(PaletteStore.shared.current.cardBorder)
-        #else
-            button
-                .listRowBackground(PaletteStore.shared.current.cardFill)
-                .listRowSeparatorTint(PaletteStore.shared.current.cardBorder)
-        #endif
-    }
-
-    // MARK: - Subviews
-
-    private var button: some View {
-        Button(role: .destructive, action: action) {
-            HStack(spacing: Platform.spacing(.small)) {
-                Text(title)
-                    .foregroundStyle(.red)
-                Spacer(minLength: 12)
-                if let detail {
-                    Text(detail)
-                        .foregroundStyle(.secondary)
-                        .lineLimit(1)
-                }
-            }
-            .contentShape(.rect)
-        }
+        SettingsAction(
+            title,
+            detail: detail,
+            tone: .destructive,
+            action: action,
+        )
+        .environment(\.settingsRowFamily, .list)
     }
 }
-
-#if DEBUG
-    #Preview {
-        #if os(iOS)
-            SettingsList {
-                Section("Storage") {
-                    SettingsDestructiveRow("Delete Downloads", detail: "25 GB") {}
-                }
-            }
-        #else
-            SettingsPage {
-                SettingsSection("Storage") {
-                    SettingsDestructiveRow("Delete Downloads", detail: "25 GB") {}
-                }
-            }
-        #endif
-    }
-#endif

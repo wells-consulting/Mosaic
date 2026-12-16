@@ -6,9 +6,7 @@
 import SwiftUI
 
 /// A read-only row in a settings list.
-///
-/// Use it for a value, a short table or a sentence with no action. On tvOS the
-/// row still takes focus, so the page scrolls and the value is read out.
+@available(*, deprecated, message: "Use SettingsInfo instead.")
 public struct SettingsInfoRow<Content: View>: View {
 
     // MARK: - Fields
@@ -32,58 +30,8 @@ public struct SettingsInfoRow<Content: View>: View {
     // MARK: - Body
 
     public var body: some View {
-        #if os(tvOS)
-            Button {
-            } label: {
-                content
-                    .modifier(SettingsInfoRowPadding(density: density))
-                    .frame(maxWidth: .infinity, alignment: .leading)
-            }
-        #else
+        SettingsInfo(density: density) {
             content
-                .modifier(SettingsInfoRowPadding(density: density))
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .listRowBackground(PaletteStore.shared.current.cardFill)
-                .listRowSeparatorTint(PaletteStore.shared.current.cardBorder)
-        #endif
-    }
-}
-
-// MARK: - Padding
-
-private struct SettingsInfoRowPadding: ViewModifier {
-
-    let density: SettingsRowButton.Density
-
-    @ViewBuilder
-    func body(content: Content) -> some View {
-        switch density {
-        case .regular:
-            content
-        case .compact:
-            content.padding(8)
         }
     }
 }
-
-#if DEBUG
-    #Preview {
-        #if os(iOS)
-            SettingsList {
-                Section("Server") {
-                    SettingsInfoRow {
-                        LabeledContent("Version", value: "1.17.1")
-                    }
-                }
-            }
-        #else
-            SettingsPage {
-                SettingsSection("Server") {
-                    SettingsInfoRow {
-                        LabeledContent("Version", value: "1.17.1")
-                    }
-                }
-            }
-        #endif
-    }
-#endif

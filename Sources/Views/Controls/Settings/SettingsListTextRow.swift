@@ -5,34 +5,14 @@
 
 import SwiftUI
 
-/// A list row with its title and a text field for the value. On tvOS one
-/// press on the field opens the keyboard.
-///
-/// The field draws its own capsule beside the title. That is the cost of
-/// getting one press without a UIKit first responder; the system rows in the
-/// Settings app don't have it.
+/// A list row with its title and a text field for the value.
+@available(*, deprecated, message: "Use SettingsText instead.")
 public struct SettingsListTextRow: View {
 
     // MARK: - Types
 
     /// What the row holds, which decides its keyboard and corrections.
-    public enum Input {
-        case text
-        case identifier
-        case url
-        case number
-        case secret
-
-        #if os(iOS) || os(tvOS)
-            var keyboard: UIKeyboardType {
-                switch self {
-                case .url: .URL
-                case .number: .numberPad
-                case .text, .identifier, .secret: .default
-                }
-            }
-        #endif
-    }
+    public typealias Input = SettingsText.Input
 
     // MARK: - Fields
 
@@ -73,49 +53,6 @@ public struct SettingsListTextRow: View {
     // MARK: - Body
 
     public var body: some View {
-        LabeledContent(title) {
-            Group {
-                switch input {
-                case .secret:
-                    SecureField(title, text: $text)
-                        .multilineTextAlignment(.trailing)
-                case .text:
-                    TextField(title, text: $text)
-                        .multilineTextAlignment(.trailing)
-                case .identifier, .url, .number:
-                    TextField(title, text: $text)
-                        .multilineTextAlignment(.trailing)
-                        #if os(iOS) || os(tvOS)
-                            .keyboardType(input.keyboard)
-                        #endif
-                        .autocorrectionDisabled()
-                        #if os(iOS) || os(tvOS)
-                            .textInputAutocapitalization(.never)
-                        #endif
-                }
-            }
-            // Each field sizes to its title otherwise, so the capsules
-            // start at different places. A share of the list's width
-            // lines them up in both hosts, whose columns differ.
-            .containerRelativeFrame(.horizontal, alignment: .trailing) { width, _ in
-                width * Self.fieldShare
-            }
-        }
+        SettingsText(title, text: $text, input: input)
     }
-
-    // MARK: - Helpers
-
-    /// The share of the list's width a text field takes.
-    private static let fieldShare = 0.6
 }
-
-#if DEBUG
-    #Preview {
-        @Previewable @State var text = "Name"
-        SettingsList {
-            SettingsListSection("Server") {
-                SettingsListTextRow("Name", text: $text)
-            }
-        }
-    }
-#endif

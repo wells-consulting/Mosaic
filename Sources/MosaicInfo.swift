@@ -7,5 +7,5 @@
 public enum MosaicInfo {
 
     /// The package version. Set it to the release number before tagging.
-    public static let version = "1.23.1"
+    public static let version = "1.24.0"
 }

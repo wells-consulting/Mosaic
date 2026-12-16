@@ -7,17 +7,7 @@ import Motley
 import SwiftUI
 
 /// A settings row that opens another page.
-///
-/// On iOS the row is a `NavigationLink`, so the host registers its
-/// destination. Everywhere else the row calls `action`: a Mac settings page
-/// inside a split view has to push onto its own path, because a
-/// `NavigationLink` in the detail column resolves against the column's stack.
-///
-/// ```swift
-/// SettingsLinkRow("Servers", value: .servers, detail: serverSummary) { value in
-///     path.append(value)
-/// }
-/// ```
+@available(*, deprecated, message: "Use SettingsLink instead.")
 public struct SettingsLinkRow<Value: Hashable>: View {
 
     // MARK: - Fields
@@ -84,105 +74,14 @@ public struct SettingsLinkRow<Value: Hashable>: View {
     // MARK: - Body
 
     public var body: some View {
-        #if os(iOS)
-            if density == .compact {
-                Button {
-                    action(value)
-                } label: {
-                    label
-                }
-                .buttonStyle(.plain)
-            } else {
-                NavigationLink(value: value) {
-                    HStack(spacing: Platform.spacing(.small)) {
-                        if let symbol {
-                            Image(symbol)
-                                .foregroundStyle(.secondary)
-                        }
-                        SettingsListRowContent(title: Text(title), detail: detail)
-                    }
-                }
-                .listRowBackground(PaletteStore.shared.current.cardFill)
-                .listRowSeparatorTint(PaletteStore.shared.current.cardBorder)
-            }
-        #elseif os(macOS)
-            Button {
-                action(value)
-            } label: {
-                label
-            }
-            .buttonStyle(.plain)
-            .listRowBackground(PaletteStore.shared.current.cardFill)
-            .listRowSeparatorTint(PaletteStore.shared.current.cardBorder)
-        #else
-            SettingsRowButton(
-                title,
-                symbol: symbol,
-                value: .fixed(detail),
-                density: density == .compact ? .compact : .regular,
-            ) {
-                action(value)
-            }
-        #endif
+        SettingsLink(
+            title,
+            value: value,
+            detail: detail,
+            symbol: symbol,
+            density: density,
+            action: action,
+        )
+        .environment(\.settingsRowFamily, .page)
     }
-
-    // MARK: - Subviews
-
-    #if !os(tvOS)
-        private var label: some View {
-            HStack(spacing: Platform.spacing(.small)) {
-                if let symbol {
-                    Image(symbol)
-                        .foregroundStyle(.secondary)
-                }
-                Text(title)
-                Spacer(minLength: 12)
-                if let detail {
-                    Text(detail)
-                        .foregroundStyle(.secondary)
-                        .lineLimit(1)
-                }
-                Chevron()
-            }
-            .modifier(SettingsLinkRowPadding(density: density))
-            .contentShape(.rect)
-        }
-    #endif
 }
-
-// MARK: - Padding
-
-#if !os(tvOS)
-    private struct SettingsLinkRowPadding: ViewModifier {
-
-        let density: SettingsRowButton.Density
-
-        @ViewBuilder
-        func body(content: Content) -> some View {
-            switch density {
-            case .regular:
-                content
-            case .compact:
-                content.padding(8)
-            }
-        }
-    }
-#endif
-
-#if DEBUG
-    #Preview {
-        #if os(iOS)
-            SettingsList {
-                Section("Server") {
-                    SettingsLinkRow("Connection", value: 1, detail: "Connected") { _ in }
-                }
-            }
-        #else
-            SettingsPage {
-                SettingsSection("Server") {
-                    SettingsLinkRow("Connection", value: 1, detail: "Connected") { _ in }
-                }
-            }
-        #endif
-    }
-#endif

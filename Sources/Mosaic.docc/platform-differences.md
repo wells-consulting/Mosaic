@@ -44,10 +44,10 @@ This is the biggest split:
   ``SettingsRowButton`` on tvOS and macOS, for the focusable pill rows. On
   macOS a system-style page is a grouped `Form` and each section becomes a
   native `Section`; a themed page keeps the scroll view and plain stack.
-  ``SettingsToggleRow`` and ``SettingsChoiceRow`` are native `Toggle` and
+  ``SettingsToggle`` and ``SettingsChoice`` are native `Toggle` and
   `Picker` rows, not buttons.
 
-``SettingsLinkRow`` never uses a `NavigationLink` on macOS. The app supplies
+``SettingsLink`` never uses a `NavigationLink` on macOS. The app supplies
 the push, so a split-view detail column stays on its own path. See
 <doc:settings-pages>.
 

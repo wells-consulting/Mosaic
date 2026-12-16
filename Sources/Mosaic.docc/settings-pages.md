@@ -12,7 +12,7 @@ Choose at the page. `SettingsList` is the native list on every platform;
 ```swift
 SettingsList {
     SettingsListSection("Playback") {
-        SettingsListToggleRow("Include Previews", isOn: $includePreviews)
+        SettingsToggle("Include Previews", isOn: $includePreviews)
     }
 }
 ```
@@ -42,7 +42,7 @@ fill. The themed style uses an inset `List` so the rows paint `cardFill` and
 ```swift
 SettingsList {
     SettingsListSection("Playback") {
-        SettingsListToggleRow("Include Previews", isOn: $includePreviews)
+        SettingsToggle("Include Previews", isOn: $includePreviews)
     }
 }
 .settingsStyle(.themed)
@@ -52,27 +52,27 @@ SettingsList {
 ```swift
 SettingsList {
     SettingsListSection("Playback") {
-        SettingsListToggleRow("Include Previews", isOn: $includePreviews)
-        SettingsListChoiceRow("Quality", options: Quality.allCases, selection: $quality) { $0.title }
-        SettingsListLinkRow("Servers", value: .servers, detail: serverSummary)
-        SettingsListActionRow("Clear Cache", detail: cacheSize) { clearCache() }
+        SettingsToggle("Include Previews", isOn: $includePreviews)
+        SettingsChoice("Quality", options: Quality.allCases, selection: $quality) { $0.title }
+        SettingsLink("Servers", value: .servers, detail: serverSummary)
+        SettingsAction("Clear Cache", detail: cacheSize) { clearCache() }
     } footer: {
         Text("Previews play a frame from the next scene.")
     }
 }
 ```
 
-- `SettingsListToggleRow` puts a note under the title when the switch cannot
+- `SettingsToggle` puts a note under the title when the switch cannot
   move yet.
-- `SettingsListChoiceRow` puts the choices on a segmented control under the
+- `SettingsChoice` puts the choices on a segmented control under the
   title on iOS, flips two choices in place on tvOS and uses a menu picker on
   macOS. Keep each label to a word or two.
-- `SettingsListLinkRow` pushes a value the host registers as a navigation
+- `SettingsLink` pushes a value the host registers as a navigation
   destination on iOS. On tvOS and macOS it calls the action the app supplies.
-- `SettingsListActionRow` runs an action without leaving the page. Use
+- `SettingsAction` runs an action without leaving the page. Use
   `.prominent` for the one action the page exists to run, and `.destructive`
   for one that removes something.
-- `SettingsListTextRow` is a tvOS text field row, with a keyboard for text, a
+- `SettingsText` is a tvOS text field row, with a keyboard for text, a
   URL, a number or a secret.
 
 Every row has a `verbatim:` form for a name that is not a localization key,
@@ -135,31 +135,31 @@ SettingsSection("Cache") {
 
 ## Info, link, toggle and choice rows
 
-``SettingsInfoRow`` is a read-only row. Use it for a value, a short table or a
+``SettingsInfo`` is a read-only row. Use it for a value, a short table or a
 sentence with no action. On tvOS it still takes focus, so the page scrolls.
 
-``SettingsLinkRow`` opens another page. On iOS it is a `NavigationLink`, so
+``SettingsLink`` opens another page. On iOS it is a `NavigationLink`, so
 the host registers the destination. On macOS and tvOS it calls the `action`
 the app supplies, which lets a split-view settings page push onto its own
 path. Do not put a `NavigationLink` in a macOS detail column: it resolves
 against the column's shared stack and back goes somewhere else.
 
 ```swift
-SettingsLinkRow("Servers", value: .servers, detail: serverSummary) { value in
+SettingsLink("Servers", value: .servers, detail: serverSummary) { value in
     path.append(value)
 }
 ```
 
-``SettingsToggleRow`` is a real `Toggle` on iOS and macOS. tvOS flips a
+``SettingsToggle`` is a real `Toggle` on iOS and macOS. tvOS flips a
 ``SettingsRowButton`` instead, because a row there belongs to the focus
-engine. ``SettingsChoiceRow`` is a menu `Picker` on iOS and macOS, and advances
+engine. ``SettingsChoice`` is a menu `Picker` on iOS and macOS, and advances
 the same button through its choices on tvOS.
 
 When the list is longer than the inline limit, pass `pageThreshold` and
 `onPage` to the row. The app pushes a ``SettingsChoicePage``:
 
 ```swift
-SettingsChoiceRow(
+SettingsChoice(
     "Quality",
     options: qualities,
     selection: $quality,
@@ -176,12 +176,12 @@ SettingsChoicePage(options: qualities, selection: quality, label: \.title) { new
 ```
 
 The page draws the rows and reports the pick. The app owns the push and the
-dismissal. `SettingsListChoiceRow` on iOS takes the same hook.
+dismissal. `SettingsChoice` on iOS takes the same hook.
 
 The rows take a `SettingsRowButton.Density`. Use `.compact` in a card and
 `.regular` in a native list or form.
 
-``SettingsDestructiveRow`` runs an action that removes something. The title
+``SettingsAction`` with the `.destructive` tone runs an action that removes something. The title
 uses the system red, and the confirmation that stops the action stays in the
 app. On macOS it is a plain button row, so the whole row presses and the
 system draws the row's background.

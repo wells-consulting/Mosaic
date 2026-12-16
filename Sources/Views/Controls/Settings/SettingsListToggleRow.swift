@@ -6,6 +6,7 @@
 import SwiftUI
 
 /// An on/off setting as a list row with the system switch.
+@available(*, deprecated, message: "Use SettingsToggle instead.")
 public struct SettingsListToggleRow: View {
 
     // MARK: - Fields
@@ -59,39 +60,12 @@ public struct SettingsListToggleRow: View {
     // MARK: - Body
 
     public var body: some View {
-        Toggle(isOn: $isOn) {
-            label
-        }
-        #if os(macOS)
-            .toggleStyle(.switch)
-        #endif
-        #if os(iOS) || os(macOS)
-            .listRowBackground(PaletteStore.shared.current.cardFill)
-            .listRowSeparatorTint(PaletteStore.shared.current.cardBorder)
-        #endif
-        .disabled(!isEnabled)
-    }
-
-    // MARK: - Subviews
-
-    private var label: some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text(title)
-            if let note {
-                Text(note)
-                    .mosaicFont(.caption)
-                    .foregroundStyle(.secondary)
-            }
-        }
+        SettingsToggle(
+            title,
+            isOn: $isOn,
+            note: note,
+            isEnabled: isEnabled,
+        )
+        .environment(\.settingsRowFamily, .list)
     }
 }
-
-#if DEBUG
-    #Preview {
-        SettingsList {
-            SettingsListSection("Playback") {
-                SettingsListToggleRow("Include Previews", isOn: .constant(true))
-            }
-        }
-    }
-#endif

@@ -125,7 +125,7 @@ public struct SettingsListSection<Content: View, Header: View, Footer: View>: Vi
     #Preview {
         SettingsList {
             SettingsListSection("Playback") {
-                SettingsListToggleRow("Include Previews", isOn: .constant(true))
+                SettingsToggle("Include Previews", isOn: .constant(true))
             } footer: {
                 Text("A frame from the next scene plays while you browse.")
             }

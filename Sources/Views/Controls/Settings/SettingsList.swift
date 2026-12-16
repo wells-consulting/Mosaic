@@ -19,8 +19,8 @@ import SwiftUI
 /// ```swift
 /// SettingsList {
 ///     Section("Video") {
-///         SettingsListToggleRow("Include Previews", isOn: $includePreviews)
-///         SettingsListChoiceRow("Quality", options: qualities, selection: $quality)
+///         SettingsToggle("Include Previews", isOn: $includePreviews)
+///         SettingsChoice("Quality", options: qualities, selection: $quality)
 ///     }
 /// }
 /// ```
@@ -58,6 +58,7 @@ public struct SettingsList<Content: View>: View {
             // Insetting the content, not framing the list, keeps the scroll
             // edge effect under the navigation bar full width
             .modifier(SettingsColumnModifier())
+            .environment(\.settingsRowFamily, .list)
         #elseif os(tvOS)
             List {
                 content
@@ -71,8 +72,10 @@ public struct SettingsList<Content: View>: View {
             // focused platter. Primary is white on the rows and black on the
             // focused platter, as in the Settings app.
             .tint(.primary)
+            .environment(\.settingsRowFamily, .list)
         #else
             macList
+                .environment(\.settingsRowFamily, .list)
         #endif
     }
 

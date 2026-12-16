@@ -6,11 +6,7 @@
 import SwiftUI
 
 /// A settings list row that opens another page.
-///
-/// On iOS the row is a `NavigationLink`, so the host registers the destination.
-/// On tvOS and macOS the row calls `action`: a split-view detail column has to
-/// push through the app's path, because a `NavigationLink` there resolves
-/// against the column's shared stack.
+@available(*, deprecated, message: "Use SettingsLink instead.")
 public struct SettingsListLinkRow<Value: Hashable>: View {
 
     // MARK: - Fields
@@ -70,61 +66,13 @@ public struct SettingsListLinkRow<Value: Hashable>: View {
     // MARK: - Body
 
     public var body: some View {
-        #if os(iOS)
-            NavigationLink(value: value) {
-                SettingsListRowContent(title: Text(title), detail: detail)
-            }
-            .listRowBackground(PaletteStore.shared.current.cardFill)
-            .listRowSeparatorTint(PaletteStore.shared.current.cardBorder)
-            .disabled(!isEnabled)
-        #elseif os(tvOS)
-            Button {
-                guard isEnabled else { return }
-                action?()
-            } label: {
-                HStack(spacing: Platform.spacing(.small)) {
-                    LabeledContent(title) {
-                        if let detail {
-                            Text(detail)
-                                .foregroundStyle(.secondary)
-                                .lineLimit(1)
-                        }
-                    }
-                    Chevron()
-                }
-                .frame(maxWidth: .infinity)
-                .foregroundStyle(isEnabled ? .primary : .secondary)
-            }
-        #else
-            Button {
-                action?()
-            } label: {
-                HStack(spacing: Platform.spacing(.small)) {
-                    Text(title)
-                    Spacer(minLength: 12)
-                    if let detail {
-                        Text(detail)
-                            .foregroundStyle(.secondary)
-                            .lineLimit(1)
-                    }
-                    Chevron()
-                }
-                .contentShape(.rect)
-            }
-            .buttonStyle(.plain)
-            .listRowBackground(PaletteStore.shared.current.cardFill)
-            .listRowSeparatorTint(PaletteStore.shared.current.cardBorder)
-            .disabled(!isEnabled)
-        #endif
+        SettingsLink(
+            title,
+            value: value,
+            detail: detail,
+            isEnabled: isEnabled,
+            action: action.map { tap in { _ in tap() } },
+        )
+        .environment(\.settingsRowFamily, .list)
     }
 }
-
-#if DEBUG
-    #Preview {
-        SettingsList {
-            SettingsListSection("Server") {
-                SettingsListLinkRow("Connection", value: 1, detail: "Connected") {}
-            }
-        }
-    }
-#endif

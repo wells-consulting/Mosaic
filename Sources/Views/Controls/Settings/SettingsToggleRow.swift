@@ -7,10 +7,7 @@ import Motley
 import SwiftUI
 
 /// An on/off setting as a row.
-///
-/// iOS and macOS use the system switch, so the row stays a real `Toggle` in a
-/// list or form. tvOS flips a `SettingsRowButton`, because the focus engine
-/// owns a row there and a switch would be a second target.
+@available(*, deprecated, message: "Use SettingsToggle instead.")
 public struct SettingsToggleRow: View {
 
     // MARK: - Fields
@@ -93,76 +90,16 @@ public struct SettingsToggleRow: View {
     // MARK: - Body
 
     public var body: some View {
-        #if os(tvOS)
-            SettingsRowButton(
-                title,
-                symbol: symbol,
-                value: .fixed(valueOverride ?? (isOn ? onLabel : offLabel)),
-                chevron: false,
-                density: density == .compact ? .compact : .regular,
-            ) {
-                isOn.toggle()
-            }
-        #else
-            Toggle(isOn: $isOn) {
-                label
-            }
-            #if os(macOS)
-                .toggleStyle(.switch)
-            #endif
-            .modifier(SettingsToggleRowModifier(density: density))
-        #endif
-    }
-
-    // MARK: - Subviews
-
-    private var label: some View {
-        VStack(alignment: .leading, spacing: Platform.spacing(.xsmall)) {
-            Text(title)
-            if let note {
-                Text(note)
-                    .mosaicFont(.caption)
-                    .foregroundStyle(.secondary)
-            }
-        }
+        SettingsToggle(
+            title,
+            isOn: $isOn,
+            symbol: symbol,
+            note: note,
+            onLabel: onLabel,
+            offLabel: offLabel,
+            valueOverride: valueOverride,
+            density: density,
+        )
+        .environment(\.settingsRowFamily, .page)
     }
 }
-
-// MARK: - Row chrome
-
-#if !os(tvOS)
-    private struct SettingsToggleRowModifier: ViewModifier {
-
-        let density: SettingsRowButton.Density
-
-        @ViewBuilder
-        func body(content: Content) -> some View {
-            switch density {
-            case .regular:
-                content
-                    .listRowBackground(PaletteStore.shared.current.cardFill)
-                    .listRowSeparatorTint(PaletteStore.shared.current.cardBorder)
-            case .compact:
-                content.padding(8)
-            }
-        }
-    }
-#endif
-
-#if DEBUG
-    #Preview {
-        #if os(iOS)
-            SettingsList {
-                Section("Playback") {
-                    SettingsToggleRow("Include Previews", isOn: .constant(true))
-                }
-            }
-        #else
-            SettingsPage {
-                SettingsSection("Playback") {
-                    SettingsToggleRow("Include Previews", isOn: .constant(true))
-                }
-            }
-        #endif
-    }
-#endif
