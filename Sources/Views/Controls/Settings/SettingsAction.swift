@@ -153,8 +153,14 @@ public struct SettingsAction: View {
                     LabeledContent {
                         listValueContent
                     } label: {
-                        Text(title)
-                            .foregroundStyle(isEnabled ? titleColor : .secondary)
+                        HStack(spacing: Platform.spacing(.small)) {
+                            if let symbol {
+                                Image(symbol)
+                                    .foregroundStyle(.secondary)
+                            }
+                            Text(title)
+                                .foregroundStyle(isEnabled ? titleColor : .secondary)
+                        }
                     }
                     if showsChevron {
                         Chevron()
@@ -165,6 +171,10 @@ public struct SettingsAction: View {
         #else
             Button(role: tone == .destructive ? .destructive : nil, action: action) {
                 HStack(spacing: Platform.spacing(.small)) {
+                    if let symbol {
+                        Image(symbol)
+                            .foregroundStyle(.secondary)
+                    }
                     SettingsListRowContent(
                         title: Text(title).foregroundStyle(titleColor),
                         detail: detail,
