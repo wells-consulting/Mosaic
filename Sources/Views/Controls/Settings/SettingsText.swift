@@ -95,9 +95,11 @@ public struct SettingsText: View {
                 }
             }
             #if os(tvOS)
-                // Without this, the field's font resets to 17pt when the
-                // keyboard closes and the row shrinks.
-                .font(.headline)
+                // Without a font, the field drops to 17pt when the keyboard
+                // closes and the row shrinks. Body matches the row's title;
+                // headline is larger, and cut off a placeholder as long as
+                // the title.
+                .font(.body)
             #endif
             // Each field sizes to its title otherwise, so the capsules
             // start at different places. A share of the list's width
