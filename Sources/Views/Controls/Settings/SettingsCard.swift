@@ -33,6 +33,8 @@ public struct SettingsCard<Content: View>: View {
     private let content: Content
     private let interactive: Bool
 
+    @Environment(\.settingsSectionInForm) private var settingsSectionInForm
+
     // MARK: - Initializer
 
     /// - Parameters:
@@ -46,7 +48,19 @@ public struct SettingsCard<Content: View>: View {
 
     // MARK: - Body
 
+    @ViewBuilder
     public var body: some View {
+        // In a Mac grouped form the row is already a card, so a card inside
+        // it drew a box in a box
+        if settingsSectionInForm {
+            content
+        } else {
+            card
+        }
+    }
+
+    @ViewBuilder
+    private var card: some View {
         // A card is a card on every platform: the pane fill carries the visual
         // grouping. Native chrome keeps its identity through row height and
         // button style, not by erasing the card — content that isn't a padded

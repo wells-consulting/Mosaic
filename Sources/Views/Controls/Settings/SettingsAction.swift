@@ -22,7 +22,8 @@ import SwiftUI
 ///
 /// iOS and tvOS keep the title, which has to say the whole action. Without a
 /// subject the detail leads the Mac row; without a button the title is the
-/// button's. The tone doesn't color a Mac button: the confirmation a
+/// button's. In ``SettingsButtons`` it's only the button, and a prominent one
+/// is the Mac's default button. The tone doesn't otherwise color a Mac button: the confirmation a
 /// destructive action opens carries the warning.
 public struct SettingsAction: View {
 
@@ -45,6 +46,7 @@ public struct SettingsAction: View {
     // MARK: - Fields
 
     @Environment(\.settingsRowFamily) private var rowFamily
+    @Environment(\.settingsInButtons) private var isInButtons
 
     private let title: LocalizedStringKey
     private let subject: LocalizedStringKey?
@@ -52,6 +54,11 @@ public struct SettingsAction: View {
     private let detail: String?
     private let tone: Tone
     private let isSelected: Bool
+
+    // True when the row is one option of a list, picked or not. The Mac draws
+    // every option the same way, so one of them can't turn into a button.
+    // SettingsOption sets it.
+    var isOption = false
     private let showsChevron: Bool
     private let showsProgress: Bool
     private let isEnabled: Bool
@@ -71,7 +78,8 @@ public struct SettingsAction: View {
     ///   - detail: The row's current state, trailing.
     ///   - tone: How the title reads.
     ///   - isSelected: On a page where the row picks one of a list, the
-    ///     current pick, with a checkmark trailing.
+    ///     current pick, with a checkmark trailing. Use ``SettingsOption``
+    ///     for every option of a list, so the Mac draws them all alike.
     ///   - showsChevron: The row opens something, even though it isn't a
     ///     navigation push (a sheet, a picker).
     ///   - showsProgress: A spinner in place of the detail, for work running now.
@@ -199,7 +207,9 @@ public struct SettingsAction: View {
                 .frame(maxWidth: .infinity)
             }
         #elseif os(macOS)
-            if isSelected || showsChevron {
+            if isInButtons {
+                barButton
+            } else if isOption || showsChevron {
                 plainListRow
             } else {
                 pushButtonListRow
@@ -267,6 +277,24 @@ public struct SettingsAction: View {
             }
         }
 
+        @ViewBuilder
+        private var barButton: some View {
+            if tone == .prominent {
+                HStack(spacing: Platform.spacing(.small)) {
+                    if showsProgress {
+                        ProgressView()
+                            .controlSize(.small)
+                    }
+                    Button(button ?? title, action: action)
+                        .buttonStyle(.borderedProminent)
+                        .keyboardShortcut(.defaultAction)
+                        .disabled(!isEnabled)
+                }
+            } else {
+                pushButton(showsDetail: false)
+            }
+        }
+
         private func macLabel(_ subject: LocalizedStringKey) -> some View {
             HStack(spacing: Platform.spacing(.small)) {
                 if let symbol {
@@ -325,17 +353,8 @@ public struct SettingsAction: View {
         if tone == .destructive {
             destructivePageRow
         } else if showsProgress || isSelected || tone == .prominent {
-            SettingsAction(
-                title,
-                detail: detail,
-                tone: tone,
-                isSelected: isSelected,
-                showsChevron: showsChevron,
-                showsProgress: showsProgress,
-                isEnabled: isEnabled,
-                action: action,
-            )
-            .environment(\.settingsRowFamily, .list)
+            listCopy
+                .environment(\.settingsRowFamily, .list)
         } else {
             SettingsRowButton(
                 title,
@@ -350,6 +369,22 @@ public struct SettingsAction: View {
             }
             .disabled(!isEnabled)
         }
+    }
+
+    // This row as a list row, for the page rows that look like one
+    private var listCopy: SettingsAction {
+        var row = SettingsAction(
+            title,
+            detail: detail,
+            tone: tone,
+            isSelected: isSelected,
+            showsChevron: showsChevron,
+            showsProgress: showsProgress,
+            isEnabled: isEnabled,
+            action: action,
+        )
+        row.isOption = isOption
+        return row
     }
 
     private var destructivePageRow: some View {

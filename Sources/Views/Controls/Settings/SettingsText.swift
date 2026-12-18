@@ -77,14 +77,14 @@ public struct SettingsText: View {
             Group {
                 switch input {
                 case .secret:
-                    SecureField(title, text: $text)
-                        .multilineTextAlignment(.trailing)
+                    SecureField(title, text: $text, prompt: prompt)
+                        .mosaicSettingsFieldStyle()
                 case .text:
-                    TextField(title, text: $text)
-                        .multilineTextAlignment(.trailing)
+                    TextField(title, text: $text, prompt: prompt)
+                        .mosaicSettingsFieldStyle()
                 case .identifier, .url, .number:
-                    TextField(title, text: $text)
-                        .multilineTextAlignment(.trailing)
+                    TextField(title, text: $text, prompt: prompt)
+                        .mosaicSettingsFieldStyle()
                         #if os(iOS) || os(tvOS)
                             .keyboardType(input.keyboard)
                         #endif
@@ -111,6 +111,16 @@ public struct SettingsText: View {
     }
 
     // MARK: - Helpers
+
+    // The Mac shows the title inside an empty field too, next to the same
+    // title on the left. Other platforms keep it, as their only hint.
+    private var prompt: Text? {
+        #if os(macOS)
+            Text(verbatim: "")
+        #else
+            nil
+        #endif
+    }
 
     /// The share of the list's width a text field takes.
     private static let fieldShare = 0.6
