@@ -12,6 +12,9 @@ import SwiftUI
 /// it uses the page's button or the destructive row. Use
 /// `.destructive` when the action removes or erases something.
 ///
+/// On iOS a plain action row's title is drawn in the control accent, as in
+/// iOS Settings. Options and rows with a chevron keep the label color.
+///
 /// On the Mac a list row is a push button inside the row, as in System
 /// Settings, where clicking a whole row is for going somewhere. `subject`
 /// labels the row with what the button acts on, and `button` is its verb:
@@ -230,7 +233,7 @@ public struct SettingsAction: View {
                             .foregroundStyle(.secondary)
                     }
                     SettingsListRowContent(
-                        title: Text(title).foregroundStyle(titleColor),
+                        title: Text(title).foregroundStyle(listTitleColor),
                         detail: detail,
                     )
                     if showsProgress {
@@ -252,6 +255,15 @@ public struct SettingsAction: View {
             .listRowBackground(PaletteStore.shared.current.cardFill)
             .listRowSeparatorTint(PaletteStore.shared.current.cardBorder)
             .disabled(!isEnabled)
+        }
+
+        private var listTitleColor: Color {
+            #if os(iOS)
+                if tone == .normal, !isOption, !isSelected, !showsChevron {
+                    return PaletteStore.shared.current.accentControl
+                }
+            #endif
+            return titleColor
         }
     #endif
 
@@ -452,6 +464,19 @@ private struct SettingsDestructivePageChrome: ViewModifier {
                     tone: .destructive,
                 ) {}
                 SettingsAction("Loading", showsProgress: true) {}
+            }
+        }
+    }
+
+    #Preview("Action Colors") {
+        SettingsList {
+            SettingsListSection("Actions") {
+                SettingsAction("Plain Action", detail: "Detail") {}
+                SettingsAction("Destructive Action", tone: .destructive) {}
+                SettingsAction("Prominent Action", tone: .prominent) {}
+                SettingsAction("Chevron Action", showsChevron: true) {}
+                SettingsOption("Selected Option", isSelected: true) {}
+                SettingsAction("Disabled Action", isEnabled: false) {}
             }
         }
     }
