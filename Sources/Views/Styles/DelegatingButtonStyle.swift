@@ -228,16 +228,12 @@ public struct MosaicProminenceButtonStyle: ButtonStyle {
                     .animation(.easeOut(duration: 0.12), value: configuration.isPressed)
             #endif
         } else {
-            let color =
-                if configuration.role == .destructive {
-                    ButtonAppearance.destructive.fillColor  // Honor SwiftUI.ButtonRole
-                } else {
-                    appearance.fillColor
-                }
+            // Honor SwiftUI.ButtonRole
+            let appearance = configuration.role == .destructive ? .destructive : appearance
             labelBase
                 .foregroundStyle(appearance.labelColor(disabled: !isEnabled))
                 .mosaicGlassSurface(
-                    .init(tint: color, isInteractive: true),
+                    .init(tint: appearance.fillColor, isInteractive: true),
                     in: Capsule(),
                 )
                 #if os(tvOS)

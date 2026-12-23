@@ -33,7 +33,8 @@ public enum ButtonAppearance {
     /// A neutral button, at either prominence.
     case neutral(Prominence)
 
-    /// A button filled with a color you choose.
+    /// A button filled with a color you choose. The label is white, so choose
+    /// one dark enough to read it on.
     case tinted(Color)
 
     var prominent: Bool {
@@ -69,11 +70,16 @@ public enum ButtonAppearance {
 
     @MainActor
     func labelColor(disabled: Bool) -> Color {
-        switch self {
+        guard !disabled else { return .secondary.opacity(0.5) }
+
+        return switch self {
+        case .cancel, .destructive, .tinted:
+            // These fills are dark in light mode too, where .primary is black
+            .white
+        case .close, .confirm:
+            .primary
         case .neutral:
-            return disabled ? .secondary.opacity(0.5) : PaletteStore.shared.current.neutralLabel
-        default:
-            return disabled ? .secondary.opacity(0.5) : .primary
+            PaletteStore.shared.current.neutralLabel
         }
     }
 }

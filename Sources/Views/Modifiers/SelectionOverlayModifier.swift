@@ -82,7 +82,7 @@ public struct MosaicSelectionIndicator: View {
         ZStack {
             if isSelected {
                 Image(selectedSymbol)
-                    .foregroundStyle(.primary)
+                    .foregroundStyle(.white)
                     .background(
                         Circle()
                             .fill(PaletteStore.shared.current.accentTint)

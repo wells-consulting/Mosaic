@@ -21,7 +21,8 @@ Button("Cancel") { cancel() }
 - `.cancel` is a way out, in the warning color.
 - `.close` dismisses something, in the regular neutral fill.
 - `.destructive` deletes or discards.
-- `.tinted(color)` fills the button with a color you choose.
+- `.tinted(color)` fills the button with a color you choose. The label is
+  white, so choose one dark enough to read it on.
 
 A SwiftUI `.destructive` role wins over the appearance, so a button with
 `role: .destructive` stays destructive.
