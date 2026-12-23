@@ -50,6 +50,7 @@ public struct SettingsAction: View {
 
     @Environment(\.settingsRowFamily) private var rowFamily
     @Environment(\.settingsInButtons) private var isInButtons
+    @Environment(\.isEnabled) private var isEnabledInEnvironment
 
     private let title: LocalizedStringKey
     private let subject: LocalizedStringKey?
@@ -200,7 +201,9 @@ public struct SettingsAction: View {
                                     .foregroundStyle(.secondary)
                             }
                             Text(title)
-                                .foregroundStyle(isEnabled ? titleColor : .secondary)
+                                .foregroundStyle(
+                                    isEnabled && isEnabledInEnvironment ? titleColor : .secondary
+                                )
                         }
                     }
                     if showsChevron {
@@ -258,6 +261,7 @@ public struct SettingsAction: View {
         }
 
         private var listTitleColor: Color {
+            guard isEnabled, isEnabledInEnvironment else { return .secondary }
             #if os(iOS)
                 if tone == .normal, !isOption, !isSelected, !showsChevron {
                     return PaletteStore.shared.current.accentControl
@@ -477,6 +481,8 @@ private struct SettingsDestructivePageChrome: ViewModifier {
                 SettingsAction("Chevron Action", showsChevron: true) {}
                 SettingsOption("Selected Option", isSelected: true) {}
                 SettingsAction("Disabled Action", isEnabled: false) {}
+                SettingsAction("Environment Disabled Action") {}
+                    .disabled(true)
             }
         }
     }
