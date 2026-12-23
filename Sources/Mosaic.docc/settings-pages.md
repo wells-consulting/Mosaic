@@ -76,7 +76,8 @@ SettingsList {
   `SettingsAction("Clear Cache", subject: "Cache", button: "Clear…")`. The
   tone doesn't color a Mac button.
 - `SettingsText` is a tvOS text field row, with a keyboard for text, a
-  URL, a number or a secret.
+  URL, a number or a secret. Pass a `prompt` for a hint while the field is
+  empty, such as "Optional" or an example. Don't repeat the title in it.
 
 Every row has a `verbatim:` form for a name that is not a localization key,
 such as a server type or a product.

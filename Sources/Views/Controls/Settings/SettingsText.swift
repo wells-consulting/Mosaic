@@ -37,6 +37,7 @@ public struct SettingsText: View {
     // MARK: - Fields
 
     private let title: LocalizedStringKey
+    private let prompt: Text?
     private let input: Input
     @Binding private var text: String
 
@@ -45,13 +46,17 @@ public struct SettingsText: View {
     /// - Parameters:
     ///   - title: The row's title.
     ///   - text: The value.
+    ///   - prompt: A hint shown while the field is empty, such as
+    ///     "Optional". Without one the field is blank.
     ///   - input: What the keyboard and corrections should be.
     public init(
         _ title: LocalizedStringKey,
         text: Binding<String>,
+        prompt: Text? = nil,
         input: Input = .text,
     ) {
         self.title = title
+        self.prompt = prompt
         self.input = input
         self._text = text
     }
@@ -61,13 +66,16 @@ public struct SettingsText: View {
     /// - Parameters:
     ///   - title: The row's title, as written.
     ///   - text: The value.
+    ///   - prompt: A hint shown while the field is empty, such as
+    ///     "Optional". Without one the field is blank.
     ///   - input: What the keyboard and corrections should be.
     public init(
         verbatim title: String,
         text: Binding<String>,
+        prompt: Text? = nil,
         input: Input = .text,
     ) {
-        self.init(LocalizedStringKey(title), text: text, input: input)
+        self.init(LocalizedStringKey(title), text: text, prompt: prompt, input: input)
     }
 
     // MARK: - Body
@@ -77,13 +85,13 @@ public struct SettingsText: View {
             Group {
                 switch input {
                 case .secret:
-                    SecureField(title, text: $text, prompt: prompt)
+                    SecureField(title, text: $text, prompt: fieldPrompt)
                         .mosaicSettingsFieldStyle()
                 case .text:
-                    TextField(title, text: $text, prompt: prompt)
+                    TextField(title, text: $text, prompt: fieldPrompt)
                         .mosaicSettingsFieldStyle()
                 case .identifier, .url, .number:
-                    TextField(title, text: $text, prompt: prompt)
+                    TextField(title, text: $text, prompt: fieldPrompt)
                         .mosaicSettingsFieldStyle()
                         #if os(iOS) || os(tvOS)
                             .keyboardType(input.keyboard)
@@ -112,14 +120,10 @@ public struct SettingsText: View {
 
     // MARK: - Helpers
 
-    // The Mac shows the title inside an empty field too, next to the same
-    // title on the left. Other platforms keep it, as their only hint.
-    private var prompt: Text? {
-        #if os(macOS)
-            Text(verbatim: "")
-        #else
-            nil
-        #endif
+    // With a nil prompt the field shows its title as the placeholder, next to
+    // the same title on the left. An empty one keeps it blank.
+    private var fieldPrompt: Text {
+        prompt ?? Text(verbatim: "")
     }
 
     /// The share of the list's width a text field takes.
@@ -128,10 +132,12 @@ public struct SettingsText: View {
 
 #if DEBUG
     #Preview {
-        @Previewable @State var text = "Name"
+        @Previewable @State var name = ""
+        @Previewable @State var host = ""
         SettingsList {
             SettingsListSection("Server") {
-                SettingsText("Name", text: $text)
+                SettingsText("Name", text: $name, prompt: Text("Optional"))
+                SettingsText("Host", text: $host, input: .url)
             }
         }
     }
